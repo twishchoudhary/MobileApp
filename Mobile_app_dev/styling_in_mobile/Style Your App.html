@@ -1,0 +1,1923 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Style Your App</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* Light theme, single look by choice (projector). Layout: fixed 1280x720 stage scaled to the screen. Projector-first: phone on the left, one idea on the right, nothing under 15px. Cyan = navigation, amber = your code / the hard way, coral = problems. */
+:root{
+  color-scheme: light;
+  --bg:#e6ecef; --bench:#f8fafb; --panel:#ffffff; --line:#d2dce2; --fg:#122029; --muted:#4a5e6c; --dim:#8a9ba6;
+  --amber:#b06600; --amber-soft:rgba(214,138,20,.14);
+  --cyan:#0a8479; --cyan-soft:rgba(10,132,121,.11);
+  --coral:#cc3d33; --coral-soft:rgba(204,61,51,.11);
+  --code-bg:#f1f5f7; --code-fg:#1b2a33; --top-card:#e2f3f1; --nat:#e9f6f4; --on-accent:#ffffff;
+  --ios-bg:#f6f8f9; --ios-bar:#fbfcfd; --ios-fg:#13212b; --ios-muted:#6d7d87; --ios-line:#e3e8eb; --ios-blue:#1f7aec; --ios-bubble:#e7ecef;
+  --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body:"Figtree", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);overflow:hidden}
+.viewport{position:fixed;inset:0;bottom:calc(52px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center;
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+.holder{position:relative;flex:none}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:var(--bench);border-radius:18px;overflow:hidden;
+  box-shadow:0 0 0 1px var(--line), 0 30px 70px -40px rgba(18,32,41,.35);
+  background-image:radial-gradient(circle at 1px 1px, rgba(18,32,41,.075) 1px, transparent 0);background-size:24px 24px}
+.slide{position:absolute;inset:0;padding:36px 56px;display:none}
+.slide.active{display:block;animation:enter .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.kicker{font:600 18px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kicker b{color:var(--cyan);font-weight:700}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+h2{font-size:50px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:12px}
+h3{font-size:28px;font-weight:700}
+p{margin:0;line-height:1.4}
+.lead{font-size:28px;color:var(--muted);line-height:1.35}
+.amber{color:var(--amber)} .cyan{color:var(--cyan)} .coral{color:var(--coral)} .muted{color:var(--muted)}
+.ic{font-family:var(--f-mono);font-size:.85em;background:var(--panel);border:1px solid var(--line);padding:1px 8px;border-radius:6px;white-space:nowrap}
+[data-at]{opacity:0;transform:translateY(14px);transition:opacity .45s ease, transform .55s cubic-bezier(.2,.7,.2,1)}
+[data-at].on{opacity:1;transform:none}
+
+/* layout: phone left, content right */
+.split{display:grid;grid-template-columns:292px 1fr;gap:56px;height:100%}
+.split>.pw{align-self:center}
+.col{display:flex;flex-direction:column;gap:22px;min-width:0;padding-top:4px}
+.col>.head{display:flex;flex-direction:column}
+
+/* code */
+pre.code{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:14px;padding:16px 20px;font:19px/1.5 var(--f-mono);color:var(--code-fg);overflow:auto;white-space:pre}
+.t-k{color:#7a3bc2} .t-s{color:#2c7a30} .t-c{color:#7f909b;font-style:italic} .t-tag{color:var(--cyan)} .t-a{color:var(--amber)} .t-n{color:#c2410c}
+.ctitle{font:600 15px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+.codestack{background:var(--code-bg);border:1px solid var(--line);border-radius:14px;padding:10px 0}
+.codestack pre.code{border:none;border-radius:0;background:none;padding:3px 20px;overflow:visible;transition:background .4s, box-shadow .4s, opacity .45s, transform .55s}
+.codestack pre.code.now{background:var(--cyan-soft);box-shadow:inset 4px 0 0 var(--cyan)}
+.codestack .lbl{font:600 15px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 20px 2px}
+
+/* checkpoint */
+.cp{position:absolute;right:56px;bottom:26px;display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid rgba(10,132,121,.55);border-radius:999px;padding:9px 22px 9px 12px;font:600 21px var(--f-body)}
+.cp svg{flex:none}
+.cp b{color:var(--cyan);font:700 15px var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+
+/* phone (240x520 base, scaled by --s) */
+.pw{width:calc(240px * var(--s,1));height:calc(520px * var(--s,1));flex:none}
+.pw>.phone{transform:scale(var(--s,1));transform-origin:0 0}
+.phone{position:relative;width:240px;height:520px;border-radius:40px;background:#04080b;padding:8px;box-sizing:border-box;
+  box-shadow:0 0 0 2px #2c3d48, inset 0 0 0 1px #1a252c, 0 30px 50px -26px rgba(18,32,41,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:33px;overflow:hidden;background:var(--ios-bg);color:var(--ios-fg)}
+.island{position:absolute;top:9px;left:50%;width:76px;height:22px;border-radius:12px;background:#000;transform:translateX(-50%);z-index:30}
+.sbar{position:absolute;top:0;left:0;right:0;height:37px;display:flex;justify-content:space-between;align-items:center;padding:3px 20px 0 24px;font:600 11.5px var(--f-body);z-index:29;color:var(--ios-fg);pointer-events:none}
+.home-ind{position:absolute;bottom:6px;left:50%;width:88px;height:4px;border-radius:2px;background:#13212b;transform:translateX(-50%);z-index:31;opacity:.85;pointer-events:none}
+.host{position:absolute;inset:0;overflow:hidden}
+.scr{position:absolute;inset:0;background:var(--ios-bg);display:flex;flex-direction:column;
+  transition:transform .45s cubic-bezier(.2,.8,.2,1), filter .45s;box-shadow:-10px 0 24px -14px rgba(0,0,0,.45)}
+.scr.under{transform:translateX(-30%);filter:brightness(.86)}
+.scr.off{transform:translateX(100%)}
+.scr.flash{animation:flash .3s}
+@keyframes flash{0%{filter:brightness(1.7) saturate(0)}100%{filter:none}}
+.nh{flex:none;height:79px;padding:37px 12px 0 8px;box-sizing:border-box;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--ios-bar);border-bottom:1px solid var(--ios-line);position:relative;z-index:2}
+.nh.inner{height:42px;padding-top:0}
+.nh.slidein{animation:hdrIn .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes hdrIn{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+.nt{font:700 14px var(--f-body);max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
+.nt.ping{animation:ping .7s}
+@keyframes ping{30%{color:var(--ios-blue);transform:scale(1.12)}}
+.nb{color:var(--ios-blue);font:500 13px var(--f-body);display:flex;align-items:center;gap:1px;white-space:nowrap;overflow:hidden;min-width:0}
+.nr{justify-self:end;color:var(--ios-blue);font:600 13px var(--f-body)}
+.bigt{flex:none;padding:42px 14px 8px;font:800 23px/1 var(--f-display);letter-spacing:-.02em;border-bottom:1px solid var(--ios-line);background:var(--ios-bg)}
+.plain-h{flex:none;padding:42px 12px 9px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ios-line)}
+.plain-h .pb{font:600 11.5px var(--f-body);color:var(--ios-blue);border:1px solid var(--ios-blue);border-radius:6px;padding:3px 7px}
+.plain-h b{font:700 14px var(--f-body)}
+.body{flex:1;overflow:hidden;min-height:0}
+.row{height:48px;display:flex;align-items:center;gap:9px;padding:0 12px;border-bottom:1px solid var(--ios-line);background:var(--ios-bg);transition:background .15s}
+.row.tap{background:#d9e2e7}
+.av{width:31px;height:31px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 11px var(--f-body);color:#fff}
+.rb{flex:1;min-width:0}
+.rn{font:700 12.5px/1.2 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm{font:400 11px/1.3 var(--f-body);color:var(--ios-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font:500 9.5px var(--f-body);color:var(--ios-muted)}
+.ub{min-width:15px;height:15px;border-radius:8px;background:var(--ios-blue);color:#fff;font:700 8.5px/15px var(--f-body);text-align:center;padding:0 4px}
+.msgs{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:6px}
+.day{align-self:center;font:600 9.5px var(--f-body);color:var(--ios-muted);background:#eaeef1;border-radius:6px;padding:2px 8px;margin:4px 0}
+.bub{max-width:78%;padding:7px 11px;border-radius:14px;font:12px/1.35 var(--f-body);margin:3px 10px}
+.bub.in{background:var(--ios-bubble);align-self:flex-start;border-bottom-left-radius:4px}
+.bub.out{background:var(--ios-blue);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.inbar{flex:none;padding:6px 10px 18px;display:flex;gap:8px;align-items:center;border-top:1px solid var(--ios-line);background:var(--ios-bar)}
+.inbar i{flex:1;height:26px;border-radius:13px;border:1px solid var(--ios-line);background:#fff;font:normal 11px/26px var(--f-body);color:#a1adb4;padding-left:10px}
+.inbar b{width:26px;height:26px;border-radius:50%;background:var(--ios-blue)}
+.pf{display:flex;flex-direction:column;align-items:center;padding:18px 0 12px;gap:4px;border-bottom:1px solid var(--ios-line)}
+.pf .av{width:62px;height:62px;font-size:20px}
+.pf b{font:700 15px var(--f-body);margin-top:6px} .pf span{font:400 11px var(--f-body);color:var(--ios-muted)}
+.prow{height:41px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--ios-line);font:500 12.5px var(--f-body)}
+.prow::after{content:"›";color:#a1adb4;font-size:16px}
+.prow.red{color:#d64a40}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;border-top:1px solid var(--ios-line);background:var(--ios-bar);z-index:25;padding-bottom:12px}
+.tabbar button{flex:1;appearance:none;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 9.5px var(--f-body);color:#8a98a1;cursor:pointer;padding:0}
+.tabbar button.act{color:var(--ios-blue)}
+.tapdot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(204,61,51,.35);border:2px solid var(--coral);z-index:40;pointer-events:none;animation:tap .55s ease-out forwards}
+@keyframes tap{0%{transform:scale(.4);opacity:0}30%{transform:scale(1);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.swipedot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(10,132,121,.35);border:2px solid var(--cyan);z-index:40;pointer-events:none}
+.qbubble{position:absolute;z-index:41;background:var(--coral);color:#fff;font:800 26px var(--f-display);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.qbubble.show{transform:scale(1)}
+.cutflash{position:absolute;inset:0;z-index:35;background:#fff;opacity:0;pointer-events:none}
+.cutflash.go{animation:cutf .35s ease}
+@keyframes cutf{0%{opacity:.85}100%{opacity:0}}
+.cutlbl{position:absolute;left:50%;top:44%;z-index:36;transform:translate(-50%,-50%) rotate(-6deg) scale(.6);background:var(--coral);color:#fff;font:800 22px var(--f-display);padding:6px 14px;border-radius:8px;opacity:0;transition:all .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.cutlbl.go{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1)}
+
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;height:calc(52px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));
+  display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);background:var(--bg)}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:600 13px var(--f-body);padding:7px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible,.op:focus-visible,.node:focus-visible,.tabbar button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.bar .title{font:600 13px var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.prog{flex:none;display:flex;gap:4px}
+.prog i{display:block;width:10px;height:4px;border-radius:2px;background:var(--line)}
+.prog i.done{background:var(--dim)} .prog i.now{background:var(--cyan)}
+.count{font:600 12px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:640px){.prog,.bar .hide-sm{display:none}}
+.notes{position:fixed;right:max(16px, env(safe-area-inset-right,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));width:min(460px, calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.5;color:var(--fg);box-shadow:0 20px 40px -20px rgba(18,32,41,.4)}
+.notes h4{margin:0 0 6px;font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+.hint{font:500 15px var(--f-mono);color:var(--dim);position:absolute;right:30px;bottom:22px}
+
+/* shared */
+.tag{font:700 15px var(--f-mono);letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:6px;white-space:nowrap}
+.tag.c{background:var(--cyan-soft);color:var(--cyan)} .tag.a{background:var(--amber-soft);color:var(--amber)} .tag.r{background:var(--coral-soft);color:var(--coral)}
+.xlist{display:flex;flex-direction:column;gap:18px}
+.xlist div{display:flex;gap:16px;align-items:center;font:600 28px/1.25 var(--f-body);opacity:0;transform:translateX(-14px);transition:all .4s ease}
+.xlist.show div{opacity:1;transform:none}
+.xlist i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 20px var(--f-mono);font-style:normal}
+.xlist.bad i{background:var(--coral-soft);color:var(--coral)}
+.xlist.good i{background:var(--cyan-soft);color:var(--cyan)}
+.term{background:#0f1a21;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.term .tb{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid #22323c;align-items:center}
+.term .tb i{width:12px;height:12px;border-radius:50%;background:#2b3d49}
+.term .tb i:nth-child(1){background:#f0675d}.term .tb i:nth-child(2){background:#f2a93b}.term .tb i:nth-child(3){background:#47d1c3}
+.term .tb span{margin-left:8px;font:600 15px var(--f-mono);color:#7d93a0}
+.term .tbody{padding:14px 18px;font:19px/1.6 var(--f-mono);color:#d6e1e6;white-space:pre-wrap;word-break:break-word}
+.term .p{color:#47d1c3} .term .ok{color:#8fd694} .term .lg{color:#f2a93b;font-weight:700} .term .d{color:#6b8290} .term .caret{background:#47d1c3}
+.caret{display:inline-block;width:10px;height:20px;background:var(--cyan);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.logline{animation:logIn .3s ease}
+@keyframes logIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.callout{font:700 30px/1.25 var(--f-display);border-left:5px solid var(--cyan);padding:6px 0 6px 20px}
+.callout.a{border-color:var(--amber)}
+
+/* title */
+.title-wrap{display:grid;grid-template-columns:1fr 292px;gap:60px;height:100%;align-items:center}
+.title-wrap h1{font-size:108px;font-weight:800;line-height:.92;letter-spacing:-.035em;margin-top:22px}
+.title-wrap h1 em{font-style:normal;color:var(--cyan)}
+.chips{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.chip{font:600 19px var(--f-mono);border:1px solid var(--line);padding:8px 14px;border-radius:999px;color:var(--muted)}
+
+/* roadmap */
+.road{position:absolute;left:56px;right:56px;top:190px;height:480px}
+.road svg{position:absolute;left:0;top:0;overflow:visible}
+.road .track-line{fill:none;stroke:var(--line);stroke-width:4}
+.road .draw{fill:none;stroke:var(--cyan);stroke-width:5;stroke-linecap:round;opacity:.7}
+.node{position:absolute;transform:translate(-50%,-50%) scale(0);width:60px;height:60px;border-radius:50%;background:var(--panel);border:3px solid var(--cyan);display:grid;place-items:center;font:800 26px var(--f-display);color:var(--fg);cursor:pointer;transition:transform .5s cubic-bezier(.3,1.6,.5,1);padding:0}
+.node.hard{border-color:var(--amber)}
+.node.stretch{border-style:dashed}
+.node.pop{transform:translate(-50%,-50%) scale(1)}
+.node:hover{background:var(--cyan);color:var(--on-accent)}
+.node .lbl{position:absolute;top:72px;width:190px;left:50%;transform:translateX(-50%);font:600 21px/1.2 var(--f-body);color:var(--fg);text-align:center;pointer-events:none}
+.legend-row{position:absolute;right:56px;top:52px;display:flex;gap:12px}
+
+/* problem map */
+.appmap{position:relative;width:800px;height:330px}
+.appmap svg{position:absolute;inset:0}
+.appmap path{fill:none;stroke:var(--cyan);stroke-width:3;stroke-dasharray:400;stroke-dashoffset:400;transition:stroke-dashoffset .8s ease}
+.appmap path.show{stroke-dashoffset:0}
+.mscr{position:absolute;width:190px;height:108px;border-radius:14px;background:var(--panel);border:2px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:8px;transform:scale(.6);opacity:0;transition:all .45s cubic-bezier(.3,1.5,.5,1)}
+.mscr.show{transform:none;opacity:1}
+.mscr b{font:700 26px var(--f-display)}
+.mscr i{display:block;height:8px;border-radius:4px;background:var(--line)}
+.mscr i:nth-child(3){width:70%}
+.mscr.here{border-color:var(--cyan)}
+.ways{display:flex;gap:16px;flex-wrap:wrap}
+.way{font:700 24px var(--f-body);padding:12px 20px;border-radius:12px;border:2px solid}
+.way.a{color:var(--amber);border-color:rgba(176,102,0,.5);background:var(--amber-soft)}
+.way.c{color:var(--cyan);border-color:rgba(10,132,121,.5);background:var(--cyan-soft)}
+
+/* folders */
+.fold{display:grid;grid-template-columns:500px 1fr;gap:48px;margin-top:30px;align-items:start}
+.tree{font:22px/1.85 var(--f-mono);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 24px}
+.tree div{transition:all .45s ease;white-space:nowrap}
+.tree .nw{color:var(--cyan)} .tree .hl{color:var(--amber)} .tree .mut{color:var(--dim)}
+.tree .new{max-height:0;opacity:0;overflow:hidden}
+.tree.after .new{max-height:44px;opacity:1}
+.tree .badge{font:700 14px var(--f-mono);background:var(--cyan);color:var(--on-accent);border-radius:5px;padding:2px 7px;margin-left:10px;vertical-align:3px}
+
+/* stack viz */
+.svz{display:grid;grid-template-columns:300px 1fr;gap:30px;align-items:start}
+.cards-cap{font:600 16px var(--f-mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.cards-cap b{color:var(--cyan)}
+.cards{position:relative;height:392px;border-left:2px dashed var(--line);border-right:2px dashed var(--line);border-bottom:3px solid var(--line);border-radius:0 0 14px 14px}
+.scard{position:absolute;left:12px;right:12px;height:54px;border-radius:12px;background:var(--panel);border:2px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px;transition:bottom .4s cubic-bezier(.2,.8,.2,1), transform .4s cubic-bezier(.2,.8,.2,1), opacity .35s, background .3s, border-color .3s}
+.scard b{font:700 23px var(--f-display)}
+.scard span{font:500 16px var(--f-mono);color:var(--muted);white-space:nowrap}
+.scard.top{border-color:var(--cyan);background:var(--top-card);box-shadow:0 8px 22px -12px rgba(10,132,121,.6)}
+.scard.in{transform:translateY(-60px);opacity:0}
+.scard.out{transform:translateX(120px);opacity:0}
+.scard.flashc{animation:flashc .6s}
+@keyframes flashc{40%{background:var(--cyan);color:var(--on-accent)}}
+.ops{display:grid;gap:10px}
+.ops.two{grid-template-columns:1fr 1fr}
+.op{appearance:none;border:2px solid var(--line);background:var(--panel);color:var(--fg);font:600 18px var(--f-mono);padding:11px 12px;border-radius:10px;cursor:pointer;text-align:left;transition:border-color .2s, transform .1s;white-space:nowrap}
+.op:hover{border-color:var(--cyan)} .op:active{transform:scale(.97)}
+.op .fn{color:var(--cyan)} .op .ar{color:#2c7a30}
+.op.reset{color:var(--muted);font-family:var(--f-body);text-align:center}
+.slog{margin-top:18px;min-height:96px;font-size:22px;line-height:1.4;border-left:4px solid var(--cyan);padding:4px 0 4px 16px;color:var(--fg)}
+.rules{display:flex;gap:12px;flex-wrap:wrap}
+.rules span{font:600 21px var(--f-body);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.rules b{color:var(--cyan)}
+
+/* install */
+.inst{display:grid;grid-template-columns:620px 1fr;gap:40px;margin-top:30px;align-items:start}
+.pkgs{display:flex;flex-direction:column;gap:14px}
+.pkg{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 18px;opacity:.3;transition:all .4s}
+.pkg.lit{opacity:1;border-color:rgba(10,132,121,.55)}
+.pkg code{font:600 18px var(--f-mono);color:var(--cyan);display:block;margin-bottom:4px}
+.pkg p{font-size:21px;color:var(--fg)}
+.layers{position:relative;display:flex;flex-direction:column;gap:30px;width:760px;margin:34px auto 0}
+.layer{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 22px;display:flex;align-items:baseline;justify-content:space-between;gap:20px}
+.layer small{font:600 16px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.layer b{font:600 25px var(--f-mono)}
+.layer.you{border-color:rgba(176,102,0,.6)} .layer.you b{color:var(--amber)}
+.layer.nat{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0;background:none;border:none}
+.layer.nat div{background:var(--nat);border:2px solid rgba(10,132,121,.45);border-radius:14px;padding:14px 22px;display:flex;flex-direction:column;gap:4px}
+.layer:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-32px;height:30px;border-left:3px dashed var(--line)}
+.pulse{position:absolute;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 18px var(--cyan);z-index:3}
+
+/* compare */
+.cmp{display:grid;grid-template-columns:auto 1fr;gap:56px;height:100%;align-items:center}
+.pair{display:grid;grid-template-columns:240px 240px;gap:30px}
+.phlabel{margin-bottom:12px}
+
+/* params */
+.readout{font:19px/1.55 var(--f-mono);background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:12px 18px;color:var(--muted)}
+.readout b{color:var(--amber);font-weight:700}
+.env{position:absolute;z-index:60;background:var(--amber);color:#fff;font:700 17px var(--f-mono);padding:8px 12px;border-radius:9px;pointer-events:none;box-shadow:0 10px 24px -8px rgba(176,102,0,.7);white-space:nowrap}
+
+/* tabs */
+.tree2{display:flex;flex-direction:column;gap:10px}
+.tree2 .tn{display:inline-block;align-self:flex-start;font:600 18px var(--f-mono);padding:7px 12px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--muted);transition:all .3s}
+.tree2 .tn.mount{color:var(--fg);border-color:rgba(10,132,121,.55)}
+.tree2 .tn.act{background:var(--cyan);color:var(--on-accent);border-color:var(--cyan)}
+.tree2 .tk{margin-left:20px;padding-left:18px;border-left:3px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.tree2 .tk.h{flex-direction:row;flex-wrap:wrap}
+.tabsgrid{display:grid;grid-template-columns:1fr 290px;gap:28px;align-items:start}
+.tc{display:grid;grid-template-columns:1fr 414px;gap:40px;margin-top:26px;align-items:start}
+.minis{display:grid;grid-template-columns:195px 195px;gap:24px}
+.minis p{font:600 21px var(--f-body);margin-top:12px;text-align:center}
+.bracket{position:absolute;left:-12px;top:30px;height:70px;width:9px;border:3px solid var(--coral);border-right:none;border-radius:6px 0 0 6px;z-index:50}
+
+/* recap / try */
+.recap{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:30px}
+.rc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:30px 32px;display:flex;flex-direction:column;gap:14px;min-height:200px}
+.rc h3{font-size:42px}
+.rc p{font-size:28px;color:var(--muted)}
+.steps{display:flex;flex-direction:column;gap:22px;margin-top:34px}
+.steps div{display:flex;gap:20px;align-items:center;font:600 30px/1.3 var(--f-body)}
+.steps b{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid var(--amber);color:var(--amber);display:grid;place-items:center;font:800 24px var(--f-display)}
+.bonus{margin-top:34px;font-size:25px;color:var(--muted);border:2px dashed var(--dim);border-radius:14px;padding:16px 22px}
+.bonus b{color:var(--amber)}
+
+
+/* nav types */
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:28px;justify-items:center;text-align:center}
+.ty h3{font-size:32px;margin-top:16px}
+.ty p{font-size:22px;color:var(--muted);margin-top:4px}
+.drawer{position:absolute;top:0;bottom:0;left:0;width:78%;background:#fff;z-index:28;transform:translateX(-102%);transition:transform .4s cubic-bezier(.2,.8,.2,1);padding-top:44px;box-shadow:8px 0 24px -12px rgba(0,0,0,.4)}
+.drawer.open{transform:none}
+.dim{position:absolute;inset:0;background:rgba(10,20,26,.38);opacity:0;transition:opacity .4s;z-index:27;pointer-events:none}
+.dim.open{opacity:1}
+.drawer .dh{padding:8px 16px 14px;font:800 19px var(--f-display);color:var(--ios-fg);border-bottom:1px solid var(--ios-line);margin-bottom:8px}
+.drawer .dh small{display:block;font:500 10.5px var(--f-body);color:var(--ios-muted);margin-top:3px}
+.ditem{padding:10px 16px;font:600 13px var(--f-body);color:var(--ios-fg);margin-right:14px;border-radius:0 20px 20px 0;transition:background .2s,color .2s}
+.ditem.act{background:#e6f0fd;color:var(--ios-blue)}
+.ham{color:var(--ios-fg)!important;padding-left:6px}
+.tt{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--ios-bg)}
+.tt-h{padding:42px 14px 8px;font:800 22px/1 var(--f-display);letter-spacing:-.02em;background:var(--ios-bar);color:var(--ios-fg)}
+.tt-tabs{display:flex;position:relative;background:var(--ios-bar);border-bottom:1px solid var(--ios-line)}
+.tt-tabs span{flex:1;text-align:center;padding:10px 0;font:700 12px var(--f-body);color:#8a98a1;transition:color .3s}
+.tt-tabs span.act{color:var(--ios-blue)}
+.tt-ind{position:absolute;bottom:-1px;left:0;width:33.3333%;height:3px;background:var(--ios-blue);border-radius:2px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.tt-pager{flex:1;overflow:hidden;min-height:0}
+.tt-track{display:flex;width:300%;height:100%;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.tt-page{width:33.3333%;overflow:hidden}
+.which{display:flex;flex-direction:column;gap:14px;margin-top:26px}
+.wr{display:grid;grid-template-columns:52px 230px 1fr;align-items:center;gap:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 22px}
+.wr svg{display:block;fill:none;stroke:var(--cyan);stroke-width:2.5}
+.wr b{font:800 30px var(--f-display)}
+.wr span{font:500 26px var(--f-body);color:var(--muted)}
+
+
+/* method walkthrough */
+.wk-code{font:700 46px/1.1 var(--f-mono)!important;color:var(--cyan);letter-spacing:-.01em}
+.wk-say{font-size:27px;line-height:1.35}
+.wk-say small{display:block;font-size:22px;color:var(--muted);margin-top:4px}
+.wk-say small b{color:var(--amber)}
+.cards.short{height:300px}
+.mlist{display:flex;flex-direction:column;gap:4px}
+.mitem{appearance:none;text-align:left;background:none;border:2px solid transparent;border-radius:9px;padding:5px 12px;font:600 18px var(--f-mono);color:var(--dim);cursor:pointer}
+.mitem .fn{color:inherit}
+.mitem.done{color:var(--muted)}
+.mitem.now{background:var(--cyan-soft);border-color:var(--cyan);color:var(--fg)}
+.mitem.now .fn{color:var(--cyan)}
+.mitem:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.replay{margin-top:12px}
+
+
+/* part 1: sending + keyboard */
+.kbd{position:absolute;left:0;right:0;bottom:0;height:190px;background:#d3d8dc;z-index:26;transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);padding:8px 4px 28px;box-sizing:border-box;display:grid;grid-template-rows:repeat(4,1fr);gap:7px}
+.kbd.up{transform:none}
+.kbd .kr{display:flex;gap:4px;justify-content:center}
+.kbd .kr i{flex:1;max-width:19px;background:#fff;border-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.kbd .kr i.w{max-width:120px} .kbd .kr i.g{background:#aeb6bd;max-width:30px}
+.need{display:flex;flex-direction:column;gap:12px}
+.need div{display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px;font:600 23px var(--f-body)}
+.need code{font:700 21px var(--f-mono);color:var(--cyan)}
+
+@media (prefers-reduced-motion: reduce){
+  .slide.active,.caret,.tapdot,.scr.flash,.nh.slidein,.cutflash.go,.scard.flashc,.nt.ping{animation:none!important}
+  [data-at],.node,.scr,.scard,.xlist div,.mscr,.appmap path,.tree div{transition:none!important}
+}
+/* ---------- first principles ---------- */
+.sbox{display:inline-block;font:600 30px/1.4 var(--f-mono);background:var(--code-bg);border:2px solid var(--line);border-radius:14px;padding:14px 22px;color:var(--code-fg);transition:background .3s,border-color .3s;white-space:pre;align-self:flex-start}
+.sbox .k{color:var(--muted)} .sbox .v{color:var(--amber)} .sbox .n{color:#c2410c}
+.sbox.flash{background:var(--cyan-soft);border-color:var(--cyan)}
+.sbox.sm{font-size:21px;padding:10px 18px}
+.cap{font:600 16px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.arr{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font:600 22px var(--f-mono);min-height:56px}
+.arr .br{color:var(--muted);font-size:30px}
+.pill{border:2px solid var(--line);background:var(--panel);border-radius:10px;padding:6px 14px;transition:all .35s;white-space:nowrap}
+.pill.top{border-color:var(--cyan);background:var(--top-card)}
+.pill.in{animation:pin .4s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pin{from{transform:scale(.5);opacity:0}}
+.pill.gone{text-decoration:line-through;color:var(--dim);border-style:dashed;background:none}
+.opline{font:700 26px var(--f-mono);color:var(--cyan);min-height:36px}
+.principle{font:700 30px/1.3 var(--f-display);background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--cyan);border-radius:12px;padding:16px 22px}
+.principle.c{border-left-color:var(--coral)}
+.principle small{display:block;font:500 21px/1.4 var(--f-body);color:var(--muted);margin-top:6px}
+.tagp{position:absolute;z-index:45;font:700 13px var(--f-body);padding:6px 10px;border-radius:8px;color:#fff;opacity:0;transition:opacity .3s;white-space:nowrap}
+.tagp.c{background:var(--coral)} .tagp.g{background:var(--cyan)} .tagp.show{opacity:1}
+.pipe{display:flex;align-items:stretch;margin-top:56px}
+.pbox{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:24px 22px;font:800 34px var(--f-display);opacity:0;transform:translateY(16px);transition:all .45s}
+.pbox small{display:block;font:500 21px/1.3 var(--f-body);color:var(--muted);margin-top:8px}
+.pbox.code{border-style:dashed;color:var(--muted)}
+.pbox.on{opacity:1;transform:none}
+.parr{flex:none;width:54px;align-self:center;height:4px;background:var(--cyan);position:relative;transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.parr.on{transform:none}
+.parr::after{content:"";position:absolute;right:-4px;top:-7px;border-style:solid;border-width:9px 0 9px 12px;border-color:transparent transparent transparent var(--cyan)}
+.comps{display:flex;gap:18px}
+.comp{flex:1;background:var(--code-bg);border:2px solid var(--line);border-radius:14px;padding:16px 20px;font:700 24px var(--f-mono)}
+.comp small{display:block;font:500 19px var(--f-body);color:var(--muted);margin-top:4px}
+.seen{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:28px}
+.sp h3{font-size:28px} .sp p{font-size:19px;color:var(--muted);margin:2px 0 14px}
+.ms{position:relative;height:200px;border:2px dashed var(--line);border-top:none;border-bottom:3px solid var(--line);border-radius:0 0 14px 14px}
+.mcard{position:absolute;left:10px;right:10px;height:50px;border-radius:10px;border:2px solid var(--line);background:var(--panel);font:600 19px var(--f-mono);display:flex;align-items:center;padding:0 14px;box-sizing:border-box;transition:transform .35s,opacity .35s,background .3s,border-color .3s;white-space:nowrap;overflow:hidden}
+.mcard.in{transform:translateY(-50px);opacity:0}
+.mcard.out{transform:translateX(80px);opacity:0}
+.mcard.top{border-color:var(--cyan);background:var(--top-card)}
+.msop{margin-top:12px;font:600 21px var(--f-mono);min-height:30px;color:var(--muted)}
+.msop b{color:var(--fg)}
+.inp{position:relative;width:1168px;height:450px;margin-top:18px}
+.inp svg{position:absolute;inset:0}
+.inp path{stroke:var(--line);stroke-width:3;fill:none;stroke-dasharray:8 8}
+.ibox{position:absolute;left:0;width:320px;height:84px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 18px;font:700 23px var(--f-body);box-sizing:border-box;transition:border-color .3s,background .3s}
+.ibox small{display:block;font:500 17px var(--f-body);color:var(--muted)}
+.ibox.act{border-color:var(--cyan);background:var(--top-card)}
+.pbx{position:absolute;left:500px;top:165px;width:220px;height:110px;border-radius:18px;background:var(--code-bg);border:3px solid var(--cyan);display:grid;place-items:center;font:700 36px var(--f-mono);color:var(--cyan)}
+.pbx.flash{animation:pflash .5s}
+@keyframes pflash{40%{background:var(--cyan);color:#fff;transform:scale(1.06)}}
+.istack{position:absolute;left:860px;top:80px;width:290px;height:280px;border:2px dashed var(--line);border-top:none;border-bottom:3px solid var(--line);border-radius:0 0 14px 14px}
+.istack .mcard{height:54px;font-size:21px}
+.ipulse{position:absolute;width:16px;height:16px;border-radius:50%;background:var(--cyan);box-shadow:0 0 14px var(--cyan);z-index:3}
+.icap{position:absolute;font:600 16px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.scols{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.sc{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 14px;transition:border-color .3s,box-shadow .3s}
+.sc.act{border-color:var(--cyan);box-shadow:0 8px 22px -14px rgba(10,132,121,.6)}
+.sc h3{font-size:24px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sc .on-tag{visibility:hidden} .sc.act .on-tag{visibility:visible}
+.scc{position:relative;height:126px}
+.shapes{display:grid;grid-template-columns:360px 1fr;gap:30px;margin-top:22px}
+.shp{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 22px}
+.shp h3{font-size:32px} .shp p{font-size:20px;color:var(--muted);margin:4px 0 14px}
+.swrow{display:flex;gap:10px;margin-bottom:14px}
+.swb{flex:1;text-align:center;font:600 19px var(--f-mono);padding:10px 0;border:2px solid var(--line);border-radius:10px;transition:all .3s;background:var(--bench)}
+.swb.act{border-color:var(--cyan);background:var(--top-card)}
+.minis3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;justify-items:center;text-align:center}
+.minis3 p{font:600 18px var(--f-body);margin-top:6px}
+.tree3{position:relative;width:1168px;height:330px;margin-top:6px}
+.tree3 svg{position:absolute;inset:0}
+.tree3 line{stroke:var(--line);stroke-width:3;transition:stroke .3s,stroke-width .3s}
+.tree3 line.on{stroke:var(--cyan);stroke-width:5}
+.tn3{position:absolute;transform:translate(-50%,-50%);min-width:170px;text-align:center;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel);font:700 20px var(--f-body);transition:all .3s;box-sizing:border-box}
+.tn3 small{display:block;font:600 13px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tn3.on{border-color:var(--cyan);background:var(--top-card)}
+.tn3.absent{opacity:.15;border-style:dashed}
+.tfoot{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+.lock{position:absolute;inset:0;background:linear-gradient(160deg,#2b5876,#4e4376);color:#fff;text-align:center;padding-top:74px}
+.lock .lt{font:700 54px/1 var(--f-display)} .lock .ld{font:500 13px var(--f-body);opacity:.85;margin-top:6px}
+.notif{position:absolute;left:10px;right:10px;top:44px;z-index:32;background:rgba(255,255,255,.94);border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;transform:translateY(-150%);opacity:0;transition:all .45s cubic-bezier(.2,.8,.2,1);color:var(--ios-fg);box-shadow:0 10px 24px -10px rgba(0,0,0,.4)}
+.notif.show{transform:none;opacity:1}
+.notif b{display:block;font:700 12.5px var(--f-body)} .notif span{font:400 11.5px var(--f-body);color:#4b5a63}
+.lnk{font:700 28px var(--f-mono);color:var(--amber);background:var(--code-bg);border:2px solid var(--line);border-radius:12px;padding:10px 18px;align-self:flex-start;opacity:.25;transition:opacity .3s,border-color .3s}
+.lnk.on{opacity:1;border-color:var(--amber)}
+.down-arr{font:800 30px var(--f-display);color:var(--cyan);padding-left:20px}
+.scr.mod{top:22px;border-radius:14px 14px 0 0;transition:transform .45s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 30px -10px rgba(0,0,0,.35);z-index:5}
+.scr.mod.down{transform:translateY(105%)}
+.scr.mod .nh{height:46px;padding-top:0}
+.newb{animation:pin .45s cubic-bezier(.3,1.5,.5,1)}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;margin-top:24px}
+.q{display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px;opacity:0;transform:translateY(12px);transition:all .4s}
+.q.on{opacity:1;transform:none}
+.q b.n{width:44px;height:44px;border-radius:50%;border:3px solid var(--cyan);color:var(--cyan);display:grid;place-items:center;font:800 20px var(--f-display);box-sizing:border-box}
+.q h3{font-size:25px} .q p{font-size:19px;color:var(--muted);margin-top:2px}
+.opc{font:700 30px/1.2 var(--f-mono)!important;color:var(--cyan)}
+.pt{width:100%;border-collapse:collapse;margin-top:22px}
+.pt th{font:700 16px var(--f-mono);text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:10px 10px;border-bottom:2px solid var(--line)}
+.pt th.rn{color:var(--cyan)}
+.pt td{padding:14px 10px;border-bottom:1px solid var(--line);font:600 17px var(--f-mono);color:var(--code-fg);vertical-align:top}
+.pt td:first-child{font:700 22px var(--f-display);color:var(--fg);width:150px}
+.pt td.rn{color:var(--cyan)}
+.map{display:flex;flex-direction:column;gap:14px;margin-top:26px}
+.mr{display:grid;grid-template-columns:360px 60px 1fr;align-items:center;gap:14px}
+.mr .req{font:700 23px var(--f-body);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 18px}
+.mr .ar{height:3px;background:var(--cyan);position:relative}
+.mr .ar::after{content:"";position:absolute;right:-2px;top:-7px;border-style:solid;border-width:8px 0 8px 11px;border-color:transparent transparent transparent var(--cyan)}
+.mr code{font:600 21px var(--f-mono);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:12px 16px;color:var(--code-fg)}
+.recap3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:30px}
+.recap3 .rc{min-height:300px}
+.fp-title{font-size:96px!important}
+
+/* ---------- persistence ---------- */
+.home{position:absolute;inset:0;z-index:20;background:linear-gradient(160deg,#2b5876,#4e4376);display:grid;grid-template-columns:repeat(4,1fr);align-content:start;gap:16px 0;padding:58px 10px 0;opacity:0;pointer-events:none;transition:opacity .3s}
+.home.show{opacity:1}
+.app1{display:flex;flex-direction:column;align-items:center;gap:4px;font:500 9px var(--f-body);color:#fff}
+.appicon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;color:#fff;font:800 15px var(--f-display);box-shadow:0 4px 10px -4px rgba(0,0,0,.4)}
+.inbar i .ph{color:#a1adb4}
+.inbar i.typing{color:var(--ios-fg);font-style:normal}
+.mem{display:flex;flex-direction:column}
+.membox{border:2px solid var(--line);border-radius:16px;padding:12px 16px;background:var(--panel);position:relative;transition:border-color .3s,background .3s}
+.membox h4{margin:0 0 6px;font:700 15px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:10px}
+.membox h4 span{font-weight:700;letter-spacing:.02em}
+.membox.dead{border-style:dashed;border-color:var(--coral);background:var(--coral-soft)}
+.membox.disk{background:#eef2f4}
+.mrow{font:600 21px var(--f-mono);padding:6px 10px;border-radius:8px;background:var(--code-bg);margin-top:6px;transition:opacity .35s,transform .35s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow .k{color:var(--muted)} .mrow .v{color:var(--amber)}
+.mrow.empty{color:var(--dim);background:none;font-style:italic}
+.mrow.gone{opacity:0;transform:translateX(-24px)}
+.lane{height:64px;position:relative}
+.lane::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;border-left:3px dashed var(--line)}
+.lane .ll{position:absolute;top:50%;transform:translateY(-50%);font:700 18px var(--f-mono);color:var(--muted)}
+.lane .ll.l{right:calc(50% + 18px)} .lane .ll.r{left:calc(50% + 18px)}
+.lane .ll.lit{color:var(--cyan)}
+.sflow{display:grid;grid-template-columns:260px 1fr 460px 1fr 170px;align-items:center;gap:10px;margin-top:22px}
+.snode{border:2px solid var(--line);border-radius:14px;background:var(--panel);padding:12px 16px;font:600 20px/1.4 var(--f-mono);white-space:pre;transition:border-color .3s,background .3s,box-shadow .3s}
+.snode.str{color:var(--amber);border-style:dashed;white-space:nowrap}
+.snode.dsk{text-align:center;font:800 22px var(--f-display);white-space:normal}
+.snode.lit{border-color:var(--cyan);background:var(--top-card);box-shadow:0 8px 22px -14px rgba(10,132,121,.6)}
+.sarr{position:relative;height:4px;background:var(--line);transition:background .3s}
+.sarr.lit{background:var(--cyan)}
+.sarr::after{content:"";position:absolute;right:-3px;top:-7px;border-style:solid;border-width:9px 0 9px 12px;border-color:transparent transparent transparent var(--line)}
+.sarr.lit::after{border-left-color:var(--cyan)}
+.sarr.rev::after{right:auto;left:-3px;border-width:9px 12px 9px 0;border-color:transparent var(--line) transparent transparent}
+.sarr.rev.lit::after{border-right-color:var(--cyan)}
+.sarr b{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font:700 17px var(--f-mono);color:var(--muted);white-space:nowrap}
+.sarr.lit b{color:var(--cyan)}
+.lockers{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+.locker{border:2px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;height:84px;box-sizing:border-box;transition:all .3s}
+.locker b{display:block;font:700 20px var(--f-mono)}
+.locker span{display:block;font:500 17px var(--f-mono);color:var(--amber);margin-top:6px;opacity:0;transition:opacity .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.locker.open{border-color:var(--cyan);background:var(--top-card);transform:translateY(-4px)}
+.locker.open span{opacity:1}
+.req{display:inline-flex;gap:12px;align-items:center;font:700 22px var(--f-body);background:var(--amber-soft);border:2px solid rgba(176,102,0,.4);color:var(--fg);border-radius:12px;padding:10px 16px}
+.req code{font:700 21px var(--f-mono);color:var(--amber)}
+.lanes{display:flex;flex-direction:column;gap:16px;margin-top:22px}
+.lane2{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:center}
+.lane2 > b{font:700 22px var(--f-body)}
+.lane2 > b small{display:block;font:500 16px var(--f-body);color:var(--muted)}
+.ticks{height:48px;border-radius:10px;border:2px solid var(--line);background-color:var(--panel);background-image:repeating-linear-gradient(90deg,var(--cyan) 0 8px,transparent 8px 30px);animation:tick .8s linear infinite;transition:border-color .3s,filter .3s}
+.ticks.frozen{animation-play-state:paused;filter:grayscale(1);border-color:var(--coral)}
+@keyframes tick{to{background-position:30px 0}}
+.rbar{height:48px;border-radius:10px;border:2px solid var(--line);overflow:hidden;background:var(--panel)}
+.rbar i{display:block;height:100%;width:0;background:var(--amber-soft);border-right:3px solid var(--amber)}
+.status{font:700 24px var(--f-body);min-height:34px}
+.shelves{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:20px}
+.shelf{border:2px solid var(--line);border-radius:16px;padding:14px 16px;min-height:230px;background:var(--panel);box-sizing:border-box}
+.shelf h3{font-size:26px} .shelf p{font-size:18px;color:var(--muted);margin:2px 0 12px}
+.shelf .got{display:flex;flex-direction:column;gap:8px}
+.chip2{display:inline-block;font:700 18px var(--f-body);padding:8px 14px;border-radius:999px;border:2px solid var(--amber);background:var(--amber-soft);white-space:nowrap}
+.srcrow{display:flex;gap:12px;flex-wrap:wrap;min-height:46px;margin-top:18px}
+.flyc{position:absolute;z-index:70;pointer-events:none}
+.syncrow{display:grid;grid-template-columns:1fr 90px 1fr;align-items:center;gap:10px;margin-top:20px}
+.syncrow .sbox{align-self:stretch;text-align:center}
+.neq{font:800 52px var(--f-display);text-align:center;color:var(--coral);opacity:0;transition:opacity .3s}
+.neq.show{opacity:1}
+.neq.ok{color:var(--cyan)}
+.bugs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.bug{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;display:flex;flex-direction:column;gap:8px}
+.bug h3{font-size:24px;color:var(--coral)}
+.bug pre{margin:0;font:600 17px/1.45 var(--f-mono);background:var(--code-bg);border-radius:8px;padding:8px 12px;white-space:pre;overflow:hidden}
+.bug .res{font:600 17px var(--f-mono);color:var(--coral)}
+.bug .fix{font:600 17px var(--f-mono);color:var(--cyan)}
+.dbp{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:20px}
+.dbc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 20px;display:flex;flex-direction:column;gap:12px}
+.dbc h3{font-size:26px}
+.dbc pre{margin:0;font:600 16px/1.45 var(--f-mono);background:var(--code-bg);border-radius:8px;padding:10px 12px;white-space:pre-wrap}
+.dbc .rbar{height:30px}
+.dbc .lbl2{font:600 17px var(--f-body);color:var(--muted)}
+.dbrows{display:flex;flex-direction:column;gap:6px;min-height:120px}
+.dbrows div{font:600 16px var(--f-mono);background:var(--top-card);border:1px solid rgba(10,132,121,.4);border-radius:8px;padding:6px 10px;animation:pin .35s ease}
+
+/* ---------- back-bench sizes (override) ---------- */
+.kicker{font-size:20px}
+h2{font-size:56px}
+.lead{font-size:31px}
+pre.code{font-size:20px}
+.codestack .lbl,.ctitle,.cap{font-size:17px}
+.principle{font-size:33px}
+.principle small{font-size:23px}
+.xlist div{font-size:31px}
+.cp{font-size:23px} .cp b{font-size:16px}
+.tag{font-size:16px}
+.op{font-size:19px}
+.slog{font-size:24px}
+.need div{font-size:25px} .need code{font-size:23px}
+.tn3{font-size:22px} .tn3 small{font-size:15px}
+.tree4 .tn3{font-size:21px}
+.anno{font-size:18px}
+.q h3{font-size:27px} .q p{font-size:21px}
+.pt td{font-size:18px} .pt td:first-child{font-size:24px} .pt th{font-size:17px}
+.mr .req{font-size:25px} .mr code{font-size:22px}
+.readout{font-size:21px}
+.sbox.sm{font-size:23px}
+.rules span{font-size:23px}
+.cards-cap{font-size:17px}
+.scard b{font-size:25px} .scard span{font-size:17px}
+.wsec div{font-size:25px} .wsec div b{font-size:16px}
+.pbox{font-size:37px} .pbox small{font-size:23px}
+.comp{font-size:26px} .comp small{font-size:21px}
+.sp h3{font-size:30px} .sp p{font-size:21px}
+.msop{font-size:23px}
+.mcard{font-size:21px}
+.ibox{font-size:25px} .ibox small{font-size:19px}
+.sc h3{font-size:26px}
+.shp p{font-size:22px}
+.bin h3{font-size:30px} .bin p{font-size:21px}
+.schip{font-size:22px}
+.qline{font-size:28px}
+.evt{font-size:24px}
+.mtree{font-size:21px}
+.steps div{font-size:32px}
+.ty h3{font-size:34px} .ty p{font-size:24px}
+.minis3 p{font-size:20px}
+.term .tbody{font-size:21px}
+/* persistence */
+.mrow{font-size:23px}
+.membox h4{font-size:17px}
+.snode{font-size:22px}
+.sarr b{font-size:19px}
+.locker b{font-size:22px} .locker span{font-size:19px}
+.req{font-size:24px} .req code{font-size:23px}
+.lane2 > b{font-size:25px} .lane2 > b small{font-size:18px}
+.status{font-size:27px}
+.shelf h3{font-size:28px} .shelf p{font-size:20px}
+.chip2{font-size:20px}
+.bug h3{font-size:27px} .bug pre{font-size:18px} .bug .res,.bug .fix{font-size:19px}
+.dbc h3{font-size:28px} .dbc pre{font-size:17px} .dbc .lbl2{font-size:19px}
+.dbrows div{font-size:17px}
+.lane .ll{font-size:20px}
+.pt td{word-break:normal} .pt td:first-child{width:130px}
+
+
+/* ================= styling lecture ================= */
+.kicker b.am{color:var(--amber)}
+.big2{font:800 120px/0.9 var(--f-display);letter-spacing:-.035em}
+.sub2{font:600 30px/1.3 var(--f-body);color:var(--muted)}
+.q2{font:800 44px/1.15 var(--f-display);text-wrap:balance}
+.rowx{display:flex;gap:16px;align-items:stretch}
+.card2{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px 20px}
+.card2 h3{font-size:30px}
+.card2 p{font:500 23px/1.35 var(--f-body);color:var(--muted);margin-top:6px}
+.lbl2{font:700 17px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ok{color:var(--cyan)} .bad{color:var(--coral)}
+.pill2{display:inline-flex;align-items:center;gap:8px;font:700 22px var(--f-body);border:2px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 16px}
+
+/* commit battle */
+.battle{display:grid;grid-template-columns:1fr 520px;gap:50px;align-items:center;height:100%}
+.battle h1{font-size:120px;font-weight:800;line-height:.9;letter-spacing:-.035em;margin-top:18px}
+.battle h1 em{font-style:normal;color:var(--cyan)}
+.cgrid{display:grid;grid-template-columns:repeat(20,1fr);gap:5px;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px}
+.cgrid i{aspect-ratio:1;border-radius:4px;background:#e6ecef;transition:background .35s}
+.cgrid i.l1{background:#9be0d6}.cgrid i.l2{background:#3fb8a8}.cgrid i.l3{background:#0a8479}.cgrid i.l4{background:#065e56}
+.cgrid-cap{display:flex;justify-content:space-between;font:600 17px var(--f-mono);color:var(--muted);margin-top:10px}
+.top5{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.nm{display:grid;grid-template-columns:64px 1fr auto;gap:20px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:10px 20px;transition:opacity .45s, transform .55s cubic-bezier(.2,.7,.2,1)}
+.nm .av2{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 22px var(--f-display);color:#fff}
+.nm b{font:800 38px var(--f-display);letter-spacing:-.01em}
+.nm .strk{display:flex;gap:4px}
+.nm .strk i{width:16px;height:16px;border-radius:4px;background:#3fb8a8}
+.nm.now{border-color:var(--cyan);box-shadow:0 0 0 5px var(--cyan-soft)}
+.nm.now b{animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.7)}to{transform:none}}
+.asks{display:flex;flex-direction:column;gap:18px;margin-top:30px}
+.ask{display:flex;gap:20px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:22px 26px;font:800 40px/1.15 var(--f-display)}
+.ask i{font-style:normal;flex:none;width:58px;height:58px;border-radius:50%;background:var(--fg);color:#fff;display:grid;place-items:center;font:800 28px var(--f-mono)}
+.habits{display:flex;gap:14px;margin-top:22px}
+.habits div{flex:1;background:var(--cyan-soft);border:2px solid rgba(10,132,121,.35);border-radius:14px;padding:14px 18px;font:700 26px/1.25 var(--f-body);color:#065e56}
+
+/* roadmap */
+.road{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.road div{display:grid;grid-template-columns:52px 1fr auto;gap:18px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 18px}
+.road i{font-style:normal;width:46px;height:46px;border-radius:50%;background:var(--fg);color:#fff;display:grid;place-items:center;font:800 22px var(--f-mono)}
+.road b{font:800 31px var(--f-display)}
+.road span{font:600 20px var(--f-mono);color:var(--cyan)}
+
+/* raw vs styled phone */
+.raw{padding:44px 10px 0;font:14px/1.25 "Times New Roman",serif;color:#000;background:#fff;height:100%;box-sizing:border-box}
+.raw p{margin:0 0 6px}
+.swapcap{position:absolute;left:50%;top:-40px;transform:translateX(-50%);font:700 22px var(--f-mono);white-space:nowrap;color:var(--muted)}
+
+/* predict list */
+.pred{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+.pr{display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 18px}
+.pr code{font:600 24px var(--f-mono);color:var(--code-fg)}
+.pr .res{font:700 23px/1.25 var(--f-body);opacity:0;transform:translateX(12px);transition:all .4s}
+.pr .res.on{opacity:1;transform:none}
+.pr .res small{display:block;font:500 19px var(--f-body);color:var(--muted)}
+.pr.now{border-color:var(--fg);box-shadow:inset 6px 0 0 var(--fg)}
+
+/* no browser pipeline */
+.pipe2{display:flex;align-items:center;gap:14px;margin-top:20px}
+.pipe2 .nd{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 18px;font:800 27px var(--f-display);text-align:center}
+.pipe2 .nd small{display:block;font:600 18px var(--f-body);color:var(--muted);margin-top:2px}
+.pipe2 .nd.hot{border-color:var(--cyan);background:var(--cyan-soft)}
+.pipe2 .nd.x{border-color:var(--coral);border-style:dashed;color:var(--coral);background:var(--coral-soft)}
+.pipe2 .ar2{font:800 30px var(--f-body);color:var(--muted)}
+.lane3{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:center;margin-top:18px}
+.lane3>b{font:800 28px var(--f-display)}
+
+/* native code cards */
+.nat3{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.ncard{background:var(--code-bg);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
+.ncard h4{margin:0 0 6px;font:700 17px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ncard pre{margin:0;font:19px/1.5 var(--f-mono);white-space:pre;color:var(--code-fg)}
+.ncard.rn{border-color:var(--cyan);background:#eef8f6}
+.ncard.rn h4{color:var(--cyan)}
+.trans{display:grid;grid-template-columns:1fr 160px 1fr;align-items:center;gap:10px;margin-top:14px}
+.trans .mid2{text-align:center;font:700 19px var(--f-mono);color:var(--cyan)}
+.trans .mid2 svg{display:block;margin:4px auto 0}
+
+/* css vs rn compare rows */
+.cmp2{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.cmpr{display:grid;grid-template-columns:330px 40px 300px 1fr;gap:14px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 18px}
+.cmpr code{font:600 23px var(--f-mono)}
+.cmpr code.w{color:#8a3f00} .cmpr code.r{color:var(--cyan)}
+.cmpr i{font-style:normal;font:800 24px var(--f-body);color:var(--muted);text-align:center}
+.cmpr span{font:600 21px/1.3 var(--f-body);color:var(--muted)}
+
+/* translate */
+.tr2{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:20px}
+.tr2 pre{margin:0;background:var(--code-bg);border:2px solid var(--line);border-radius:14px;padding:16px 20px;font:24px/1.6 var(--f-mono);white-space:pre;color:var(--code-fg);min-height:330px;box-sizing:border-box}
+.tr2 pre.css{color:#8a3f00}
+.tr2 .ln{display:block;border-radius:6px;transition:background .3s}
+.tr2 .ln.now{background:var(--amber-soft)}
+.tr2 .rnl{display:block;opacity:0;transition:opacity .35s}
+.tr2 .rnl.on{opacity:1}
+.tr2 .rnl.now{background:var(--cyan-soft);border-radius:6px}
+
+/* headings demo */
+.hdemo{padding:46px 14px 0;display:flex;flex-direction:column;gap:10px;background:#fff;height:100%;box-sizing:border-box}
+.hdemo .hh{font:800 24px var(--f-body);color:#1f7aec;transition:color .5s}
+.hdemo .hh.g{color:#16a34a}
+.hdemo .tx{font:400 13px var(--f-body);color:#4a5e6c}
+.mark{background:var(--coral-soft);box-shadow:inset 4px 0 0 var(--coral);display:inline-block;width:100%}
+.markg{background:var(--cyan-soft);box-shadow:inset 4px 0 0 var(--cyan);display:inline-block;width:100%}
+
+/* braces */
+.brc{display:flex;flex-direction:column;gap:30px;margin-top:30px}
+.brc .line{font:700 44px var(--f-mono);display:flex;align-items:baseline;flex-wrap:wrap}
+.brc .o{color:var(--amber);border-radius:8px;padding:0 4px;transition:background .3s}
+.brc .in{color:var(--cyan);border-radius:8px;padding:0 4px;transition:background .3s}
+.brc .o.hi{background:var(--amber-soft)} .brc .in.hi{background:var(--cyan-soft)}
+.brc .anno2{display:flex;gap:16px;margin-top:8px}
+.brc .anno2 span{font:700 23px var(--f-body);border-radius:10px;padding:6px 14px}
+.brc .anno2 .a1{background:var(--amber-soft);color:#7a4700} .brc .anno2 .a2{background:var(--cyan-soft);color:#065e56}
+
+/* combine button */
+.btndemo{padding:60px 18px 0;display:flex;flex-direction:column;gap:14px;background:#fff;height:100%;box-sizing:border-box;align-items:stretch}
+.rbtn{height:46px;border-radius:12px;display:grid;place-items:center;font:700 15px var(--f-body);background:#e7ecef;color:#13212b;transition:all .35s}
+.rbtn.act{background:#1f7aec;color:#fff}
+
+/* when to use */
+.when2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.when2 .card2 pre{margin:10px 0 0;font:20px/1.5 var(--f-mono);white-space:pre;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+
+/* 20 vs 20px */
+.vs{display:flex;align-items:center;gap:40px;margin-top:40px}
+.vs .bigv{font:800 150px/1 var(--f-mono);letter-spacing:-.04em}
+.vs .bigv small{font-size:70px;color:var(--coral)}
+.vs .vsx{font:800 40px var(--f-display);color:var(--muted)}
+.guess{display:flex;gap:14px;margin-top:40px;flex-wrap:wrap}
+
+/* devices */
+.devrow{display:flex;align-items:flex-end;justify-content:center;gap:50px;margin-top:20px}
+.dev{position:relative;background:#04080b;border-radius:18px;padding:8px;box-shadow:0 20px 40px -24px rgba(18,32,41,.6)}
+.dev .scr2{position:relative;width:100%;height:100%;background:#f6f8f9;border-radius:11px;overflow:hidden;display:grid;place-items:center}
+.dev .cap3{position:absolute;left:50%;top:100%;margin-top:12px;transform:translateX(-50%);text-align:center;font:700 22px var(--f-body);white-space:nowrap}
+.dev .cap3 small{display:block;font:600 17px var(--f-mono);color:var(--muted)}
+.emo{border-radius:50%;background:#f5c518;position:relative;transition:all .7s cubic-bezier(.2,.7,.2,1)}
+.emo::before,.emo::after{content:"";position:absolute;top:32%;width:14%;height:16%;background:#13212b;border-radius:50%}
+.emo::before{left:28%}.emo::after{right:28%}
+.emo i{position:absolute;left:28%;right:28%;top:58%;height:14%;border:0 solid #13212b;border-bottom-width:3px;border-radius:0 0 50% 50%}
+.msr{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;font:700 15px var(--f-mono);color:var(--muted);white-space:nowrap;background:#fff;border-radius:6px;padding:2px 6px}
+
+/* density squares */
+.dens{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:30px}
+.dsq{text-align:center}
+.dsq .g{width:170px;height:170px;margin:0 auto;display:grid;gap:3px;background:#122029;padding:3px;border-radius:6px}
+.dsq .g i{background:#3fb8a8}
+.dsq b{display:block;font:800 30px var(--f-display);margin-top:14px}
+.dsq span{font:600 22px var(--f-body);color:var(--muted)}
+
+/* dip table */
+.dipt{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.dipt .card2{text-align:center}
+.dipt .card2 h3{font-size:26px;color:var(--muted)}
+.dipt .eq{font:700 28px var(--f-mono);margin-top:8px}
+.dipt .eq b{color:var(--cyan)}
+.formula{font:800 40px var(--f-mono);text-align:center;margin-top:24px;background:var(--panel);border:2px solid var(--cyan);border-radius:16px;padding:16px}
+.formula span{color:var(--cyan)}
+
+/* quiz */
+.quiz{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+.qz{display:grid;grid-template-columns:1fr 260px;gap:18px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px 22px}
+.qz p{font:700 30px/1.3 var(--f-body)}
+.qz p code{font:700 27px var(--f-mono);color:var(--cyan)}
+.qz .ans{font:800 38px var(--f-mono);color:var(--cyan);text-align:right;opacity:0;transition:opacity .4s}
+.qz .ans small{display:block;font:600 18px var(--f-body);color:var(--muted)}
+.qz .ans.on{opacity:1}
+.qz.now{border-color:var(--fg);box-shadow:inset 6px 0 0 var(--fg)}
+
+/* responsive devices */
+.rdev .scr2{display:block;padding:20px 0 0;box-sizing:border-box}
+.rcard{height:56px;margin:0 auto;border-radius:10px;background:#1f7aec;transition:width .7s cubic-bezier(.2,.7,.2,1);position:relative}
+.rcard.over{background:var(--coral)}
+.rgrid{display:grid;gap:8px;padding:0 10px;width:100%;box-sizing:border-box}
+.rgrid i{height:46px;border-radius:8px;background:#1f7aec}
+.warn{position:absolute;top:84px;left:50%;transform:translateX(-50%);font:800 16px var(--f-body);color:#fff;background:var(--coral);padding:3px 8px;border-radius:6px;white-space:nowrap;opacity:0;transition:opacity .3s}
+.warn.on{opacity:1}
+.tools{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.tool{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 18px}
+.tool code{font:700 24px var(--f-mono);color:var(--cyan)}
+.tool span{font:600 25px/1.3 var(--f-body)}
+
+/* flex phones */
+.fx{position:absolute;left:0;right:0;top:37px;bottom:0;display:flex;padding:10px;gap:8px;box-sizing:border-box;transition:all .5s;background:#fff}
+.fx.o{outline:3px dashed rgba(204,61,51,.7);outline-offset:-3px}
+.bx{width:54px;height:54px;border-radius:10px;display:grid;place-items:center;font:800 20px var(--f-display);color:#fff;transition:all .5s cubic-bezier(.2,.7,.2,1);flex:none}
+.bx.c1{background:#e0736a}.bx.c2{background:#1f7aec}.bx.c3{background:#0a8479}
+.bx.auto{width:auto;height:auto;min-width:54px;min-height:54px}
+.axis{position:absolute;z-index:5;pointer-events:none;transition:all .5s}
+.axis.main{border-top:4px solid var(--amber)}
+.axis.cross{border-left:4px dashed var(--cyan)}
+.axl{position:absolute;font:800 13px var(--f-mono);white-space:nowrap;padding:2px 6px;border-radius:5px;color:#fff}
+.vals{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.vals span{font:700 21px var(--f-mono);border:2px solid var(--line);border-radius:10px;padding:5px 12px;background:var(--panel);color:var(--muted);transition:all .3s}
+.vals span.on{border-color:var(--amber);background:var(--amber-soft);color:#7a4700}
+.vals.c span.on{border-color:var(--cyan);background:var(--cyan-soft);color:#065e56}
+.twin{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:10px}
+.twin .tw{display:flex;gap:20px;align-items:flex-start}
+.twin .tw .lbl2{margin-bottom:8px}
+.twin pre{margin:0;font:20px/1.5 var(--f-mono);background:var(--code-bg);border:2px solid var(--line);border-radius:12px;padding:10px 14px;white-space:pre}
+
+/* playground */
+.pg{display:grid;grid-template-columns:292px 1fr;gap:40px;height:100%}
+.pgc{display:flex;flex-direction:column;gap:10px;min-width:0}
+.pgrow{display:flex;flex-direction:column;gap:6px}
+.pgrow .lbl2{font-size:17px}
+.pgb{display:flex;flex-wrap:wrap;gap:7px}
+.pgb button{appearance:none;cursor:pointer;font:700 19px var(--f-mono);border:2px solid var(--line);background:var(--panel);color:var(--fg);border-radius:10px;padding:5px 11px}
+.pgb button.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+.pgcode{font:20px/1.5 var(--f-mono);background:var(--code-bg);border:2px solid var(--line);border-radius:12px;padding:10px 16px;white-space:pre}
+.pgcode b{color:var(--amber)}
+.chal{display:flex;gap:10px;align-items:center;background:#fff4d6;border:2px solid var(--amber);border-radius:14px;padding:10px 16px;font:800 25px var(--f-display);color:#5a3500}
+.chal i{font-style:normal;font:800 17px var(--f-mono);background:var(--amber);color:#fff;border-radius:8px;padding:4px 9px;flex:none}
+.chal .ansx{margin-left:auto;font:800 23px var(--f-body);color:var(--cyan);opacity:0;transition:opacity .3s;text-align:right}
+.chal .ansx.on{opacity:1}
+
+/* property builder */
+.pb2{display:grid;grid-template-columns:420px 1fr;gap:40px;margin-top:16px;align-items:start}
+.stagebox{height:470px;background:var(--panel);border:2px solid var(--line);border-radius:18px;display:grid;place-items:center;position:relative;overflow:hidden;background-image:linear-gradient(45deg,#f1f5f7 25%,transparent 25%,transparent 75%,#f1f5f7 75%),linear-gradient(45deg,#f1f5f7 25%,transparent 25%,transparent 75%,#f1f5f7 75%);background-size:24px 24px;background-position:0 0,12px 12px}
+.mbox{position:relative;transition:all .5s}
+.mbox.mg{box-shadow:0 0 0 22px rgba(214,138,20,.22)}
+.pcard{transition:all .5s;font-family:var(--f-body);font-size:16px;color:#13212b;width:auto}
+.props{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.prop{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 12px;transition:all .3s}
+.prop code{font:700 20px var(--f-mono)}
+.prop span{font:600 17px/1.25 var(--f-body);color:var(--muted);opacity:0;transition:opacity .3s}
+.prop.done span,.prop.now span{opacity:1}
+.prop.now{border-color:var(--amber);background:#fff8e8}
+.prop.done code{color:var(--cyan)}
+
+/* gotchas */
+.gots{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.got{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 18px}
+.got h3{font-size:27px}
+.got pre{margin:8px 0 0;font:18px/1.45 var(--f-mono);background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;white-space:pre}
+.got p{font:500 20px/1.35 var(--f-body);color:var(--muted);margin-top:6px}
+
+/* workshop */
+.wk{display:flex;flex-direction:column;gap:9px}
+.wk div{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 14px}
+.wk div i{font-style:normal;width:34px;height:34px;border-radius:50%;background:var(--fg);color:#fff;display:grid;place-items:center;font:800 17px var(--f-mono)}
+.wk div b{font:700 24px/1.25 var(--f-body);display:block}
+.wk div code{font:600 18px var(--f-mono);color:var(--cyan)}
+
+/* recap */
+.rc5{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:24px}
+.rc5 .card2{padding:14px 16px}
+.rc5 .card2 h3{font-size:27px;line-height:1.15}
+.rc5 .card2 p{font-size:20px}
+.rc5 .card2 .tag{display:inline-block;margin-bottom:10px}
+
+
+/* ---------- v2: dots, dp, screens ---------- */
+.dotrow{display:flex;gap:44px;align-items:flex-start;margin-top:26px}
+.dphone{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;width:230px}
+.dphone .dscr{width:170px;height:300px;border-radius:24px;background:#f6f8f9;border:9px solid #04080b;box-shadow:0 20px 40px -24px rgba(18,32,41,.6);position:relative;display:grid;place-items:center;overflow:hidden;
+  background-image:linear-gradient(160deg,#e2f3f1,#f6f8f9 60%)}
+.dphone.tall .dscr{width:220px;height:380px}
+.dphone b{font:800 30px var(--f-display);margin-top:8px}
+.dphone>span{font:600 22px var(--f-body);color:var(--muted);text-align:center}
+.zoom{position:absolute;right:-30px;top:150px;width:150px;height:150px;border-radius:50%;border:5px solid var(--amber);background:#fff;overflow:hidden;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+.zg{display:grid;width:100%;height:100%;gap:2px;background:#9fb3bd}
+.zg i{background:#3fb8a8}
+.zg i:nth-child(3n){background:#7fd3c8}.zg i:nth-child(7n){background:#0a8479}
+.pxs{display:grid;grid-template-columns:repeat(12,1fr)}
+.pxs i{display:block}
+.calc3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:22px}
+.cph{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:16px 18px;text-align:center}
+.cph b{font:800 32px var(--f-display)}
+.cph .bar100{height:56px;margin:16px auto 12px;width:300px;display:grid;gap:1px;background:#04080b;border:2px solid #04080b;border-radius:6px;overflow:hidden}
+.cph .bar100 i{background:#3fb8a8}
+.cph p{font:700 29px var(--f-mono)}
+.cph p em{font-style:normal;color:var(--cyan)}
+.uw{display:grid;grid-template-columns:1fr 470px;gap:30px;height:100%}
+.uwl{display:flex;flex-direction:column;min-width:0}
+.uwr{display:flex;align-items:center;justify-content:center}
+.devbtns{display:flex;gap:10px;margin-top:auto;padding-bottom:6px}
+.devbtns button{appearance:none;cursor:pointer;font:700 23px var(--f-body);border:2px solid var(--line);background:var(--panel);color:var(--fg);border-radius:12px;padding:8px 16px}
+.devbtns button.on{background:var(--fg);color:#fff;border-color:var(--fg)}
+.udev{background:#04080b;border-radius:22px;padding:9px;height:600px;box-sizing:border-box;transition:width .6s cubic-bezier(.2,.7,.2,1);box-shadow:0 20px 40px -24px rgba(18,32,41,.6)}
+.uscr{background:#fff;border-radius:14px;height:100%;overflow:hidden;position:relative}
+.uread{font:800 20px var(--f-mono);color:var(--fg);padding:12px 10px 8px;white-space:nowrap}
+.usq{background:#1f7aec;border-radius:8px;margin-left:10px;transition:all .6s cubic-bezier(.2,.7,.2,1)}
+.ugrid{display:flex;flex-wrap:wrap;align-content:flex-start;transition:all .6s}
+.ugrid i{display:block;background:#0a8479;border-radius:6px;transition:all .6s cubic-bezier(.2,.7,.2,1)}
+.umath{font:700 26px var(--f-mono);margin-top:14px;color:var(--fg)}
+.umath b{color:var(--cyan)}
+
+/* ---------- v2: bigger fonts for the back bench ---------- */
+.kicker{font-size:22px}
+h2{font-size:62px}
+.lead{font-size:33px}
+pre.code{font-size:23px}
+.codestack .lbl{font-size:19px}
+.principle{font-size:36px}
+.principle small{font-size:25px}
+.xlist div{font-size:33px}
+.sub2{font-size:33px}
+.road b{font-size:35px} .road span{font-size:22px} .road div{padding:12px 20px}
+.nm b{font-size:42px}
+.ask{font-size:44px}
+.habits div{font-size:29px}
+.pill2{font-size:25px}
+.pr code{font-size:27px} .pr .res{font-size:27px} .pr .res small{font-size:21px}
+.pipe2 .nd{font-size:30px} .pipe2 .nd small{font-size:20px}
+.lane3>b{font-size:31px}
+.ncard pre{font-size:21px} .ncard h4{font-size:19px}
+.cmpr code{font-size:26px} .cmpr span{font-size:24px}
+.cmpr{grid-template-columns:330px 40px 300px 1fr}
+.tr2 pre{font-size:27px}
+.brc .line{font-size:50px} .brc .anno2 span{font-size:26px}
+.card2 h3{font-size:33px} .card2 p{font-size:25px}
+.vs .bigv{font-size:170px}
+.quiz p{font-size:33px} .qz p{font-size:33px} .qz p code{font-size:30px} .qz .ans{font-size:44px}
+.dsq b{font-size:34px} .dsq span{font-size:25px}
+.formula{font-size:44px}
+.dev .cap3{font-size:25px} .dev .cap3 small{font-size:19px}
+.vals span{font-size:24px}
+.twin pre{font-size:22px}
+.pgb button{font-size:21px} .pgcode{font-size:22px} .pgrow .lbl2{font-size:18px}
+.chal{font-size:27px}
+.prop code{font-size:22px} .prop span{font-size:19px}
+.got h3{font-size:30px} .got pre{font-size:20px} .got p{font-size:23px}
+.wk div b{font-size:27px} .wk div code{font-size:20px}
+.rc5 .card2 h3{font-size:29px} .rc5 .card2 p{font-size:22px}
+.lbl2{font-size:19px}
+.cp{font-size:25px}
+
+/* ---------- v3: graph paper, who decides x ---------- */
+.sheets{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:18px;justify-items:center}
+.sheet{display:flex;flex-direction:column;align-items:center;width:360px}
+.ruler{display:flex;width:360px;font:700 17px var(--f-mono);color:var(--muted);border-bottom:3px solid var(--fg);margin-bottom:4px;padding-bottom:2px}
+.ruler span{width:60px;flex:none;border-left:2px solid var(--fg);padding-left:4px;height:22px;box-sizing:border-box}
+.sheet .grid{position:relative;width:360px;height:170px;background-color:#fff;border:2px solid var(--fg);box-sizing:border-box;
+  background-image:linear-gradient(#9fb3bd 1px,transparent 1px),linear-gradient(90deg,#9fb3bd 1px,transparent 1px)}
+.sheet .ln{position:absolute;left:0;height:22px;width:0;border-radius:4px;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.sheet .ln.b{top:36px;background:var(--amber)}
+.sheet .ln.c{top:104px;background:var(--cyan)}
+.sheet b{font:800 32px var(--f-display);margin-top:10px}
+.sheet>span{font:600 24px var(--f-body);color:var(--muted)}
+.legend2{display:flex;gap:16px;justify-content:center;margin-top:14px}
+.lg{font:700 26px var(--f-body);border-radius:12px;padding:8px 16px;display:flex;align-items:center;gap:10px}
+.lg::before{content:"";width:34px;height:14px;border-radius:4px}
+.lg.b{background:var(--amber-soft);color:#7a4700}.lg.b::before{background:var(--amber)}
+.lg.c{background:var(--cyan-soft);color:#065e56}.lg.c::before{background:var(--cyan)}
+.xtab{display:flex;flex-direction:column;gap:8px;margin-top:22px}
+.xr{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 20px;font:700 30px var(--f-body)}
+.xr span:not(:first-child),.xr b{font-family:var(--f-mono);font-size:28px}
+.xr b{color:var(--cyan)}
+.xr.hd{background:none;border:none;padding:0 22px;font:700 19px var(--f-mono)!important;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.xr.hd span{font:700 19px var(--f-mono)!important}
+.fx2{display:grid;grid-template-columns:580px 1fr;gap:24px;margin-top:16px;align-items:start}
+.xtab.fill{margin-top:0}
+.xtab.fill .xr{min-height:58px;padding:8px 16px}
+.xtab.fill [contenteditable]{min-height:36px;border-bottom:2px dashed var(--line);outline:none;font-size:26px}
+.xtab.fill [contenteditable]:focus{border-bottom-color:var(--amber)}
+
+</style>
+
+<div class="viewport" id="vp"><div class="holder" id="holder"><div id="stage">
+<!-- ============ COMMIT BATTLE ============ -->
+<section class="slide" data-id="battle" data-steps="1" data-name="Commit Battle"
+  data-notes="Open with energy before any styling. Last week we started the commit battle: who keeps pushing code, day after day, not who pushes the most in one night. The grid on the right is what a habit looks like: small squares, filled often. Next slide: the top five.">
+  <div class="battle">
+    <div>
+      <div class="kicker"><b>Before we start</b></div>
+      <h1>Commit<br><em>Battle</em></h1>
+      <p class="sub2" style="margin-top:26px">Who kept building, day after day?</p>
+    </div>
+    <div>
+      <div class="cgrid" id="cGrid"></div>
+      <div class="cgrid-cap"><span>Less</span><span>one square = one day</span><span>More</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="top5" data-steps="5" data-name="Commit Battle · Top 5"
+  data-notes="Reveal one name per click. Ask each student to stand up and get a round of applause. These five were picked for committing regularly, not for one big push. Optional: ask one of them what made it easy to keep going.">
+  <div class="kicker"><b>Commit Battle</b> · Top 5 regular committers</div>
+  <h2>Consistency wins</h2>
+  <div class="top5">
+    <div class="nm" data-at="1"><span class="av2" style="background:#e0736a">SS</span><b>Shanmukha Sai</b><span class="strk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="nm" data-at="2"><span class="av2" style="background:#1f7aec">AM</span><b>Arnav Maheshwari</b><span class="strk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="nm" data-at="3"><span class="av2" style="background:#0a8479">AS</span><b>Ayush Sharma</b><span class="strk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="nm" data-at="4"><span class="av2" style="background:#b072d6">UM</span><b>Unnati Mehatkar</b><span class="strk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="nm" data-at="5"><span class="av2" style="background:#e3a33b">SC</span><b>Siddhi Chalke</b><span class="strk"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+  </div>
+</section>
+
+
+
+<!-- ============ STYLING TITLE ============ -->
+<section class="slide" data-id="stTitle" data-steps="1" data-name="Make it look good"
+  data-notes="Point at the phone. It switches between the same chat list with no styling and with styling. Same data, same components, same code. Only the styles changed. Today: how a phone understands styles, why the syntax looks the way it does, what the numbers mean, how one design works on every screen, and how flex places things.">
+  <div class="title-wrap">
+    <div>
+      <div class="kicker"><b>Mobile module</b> · Styling in React Native</div>
+      <h1 class="fp-title">Make it<br><em>look good</em></h1>
+      <p class="lead" style="margin-top:26px;font-size:31px">Same app. Same data.<br>Only the styles changed.</p>
+    </div>
+    <div style="position:relative"><div class="pw" style="--s:1.22"><div class="phone" id="stPhone"></div></div><div class="swapcap" id="stCap">no styles</div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="stMap" data-steps="1" data-name="Today's questions"
+  data-notes="Five questions, in this order. The biggest focus today is Q3 and Q5: how sizes are calculated and how a style looks the same on every screen. Each one starts with a problem, then the idea, and syntax comes last. The ideas carry over to Flutter, SwiftUI, Android and the web; only the syntax changes.">
+  <div class="kicker"><b>Today</b> · Problem → idea → code</div>
+  <h2>Five questions</h2>
+  <div class="road">
+    <div><i>1</i><b>Why can't we use a normal CSS file?</b><span>no browser</span></div>
+    <div><i>2</i><b>Why does the syntax look different?</b><span>StyleSheet</span></div>
+    <div><i>3</i><b>fontSize: 20. Twenty what?</b><span>boxes and dp</span></div>
+    <div><i>4</i><b>How do things get placed?</b><span>flex</span></div>
+    <div><i>5</i><b>How does one design fit every screen?</b><span>%, window size</span></div>
+  </div>
+</section>
+
+<!-- ============ PART 1: WHY NOT CSS ============ -->
+<section class="slide" data-id="webRecap" data-steps="2" data-name="Q1 · You already style the web"
+  data-notes="Recap from the React web module. On the web we styled with an external CSS file, className, inline style objects, and units like px, percent and em. Step 2: the question for the room. Will the same code work in a React Native app? Take a quick vote before the next slide.">
+  <div class="kicker"><b>Q1</b> · Why not a CSS file?</div>
+  <h2>You already style the web</h2>
+  <div class="rowx" style="margin-top:22px">
+<pre class="code" data-hl style="flex:1;font-size:22px">import "./App.css";
+
+function App() {
+  return &lt;h1 className="title"&gt;Hello&lt;/h1&gt;;
+}
+
+/* App.css */
+.title { font-size: 20px; color: blue; }</pre>
+    <div style="display:flex;flex-direction:column;gap:12px;width:330px">
+      <span class="pill2">External CSS file</span><span class="pill2">className</span><span class="pill2">Inline styles</span><span class="pill2">px, %, em</span>
+    </div>
+  </div>
+  <p class="principle" data-at="2" style="margin-top:22px">Will this work on a phone?</p>
+</section>
+
+<section class="slide" data-id="tryCss" data-steps="5" data-name="Activity · Predict: web styles on a phone"
+  data-notes="Activity, about 3 minutes. Students vote with thumbs up or down for each line before you reveal it. Line 1: className is not a prop on Text, so React Native silently ignores it. No error, no style. Line 2: style must be an object (or an array of objects); a CSS string gives an error. Line 3: the object is right, but fontSize must be a number; '20px' is an error. If you have a phone connected, try them live: it lands better when they see the red error screen.">
+  <div class="kicker"><b>Activity</b> · Thumbs up or down</div>
+  <h2>Will it work in React Native?</h2>
+  <div class="pred">
+    <div class="pr"><code>&lt;Text className="title"&gt;</code><div class="res bad" data-at="2">✕ Ignored<small>No classes on a phone</small></div></div>
+    <div class="pr"><code>&lt;Text style="font-size: 20px"&gt;</code><div class="res bad" data-at="3">✕ Error<small>style must be an object</small></div></div>
+    <div class="pr"><code>&lt;Text style={{ fontSize: "20px" }}&gt;</code><div class="res bad" data-at="4">✕ Error<small>fontSize must be a number</small></div></div>
+  </div>
+  <p class="principle c" data-at="5" style="margin-top:22px">None of it works. Why?</p>
+</section>
+
+<section class="slide" data-id="noBrowser" data-steps="3" data-name="Q1 · There is no browser"
+  data-notes="Step 1: on the web, the browser has a CSS engine. It reads HTML and CSS and turns them into pixels. Step 2: a React Native app is not a web page. There is no browser inside it, so there is no CSS engine. Android draws its own native views, written in Kotlin or Java. iOS draws UIKit views, written in Swift. Neither understands CSS. Step 3: the principle.">
+  <div class="kicker"><b>Q1</b> · Why not a CSS file?</div>
+  <h2>There is no browser on the phone</h2>
+  <div class="lane3" data-at="1"><b>Web</b>
+    <div class="pipe2"><div class="nd">HTML + CSS</div><span class="ar2">→</span><div class="nd hot">Browser<small>has a CSS engine</small></div><span class="ar2">→</span><div class="nd">Pixels</div></div></div>
+  <div class="lane3" data-at="2"><b>Phone</b>
+    <div class="pipe2"><div class="nd">Your app</div><span class="ar2">→</span><div class="nd x">No browser<small>no CSS engine</small></div><span class="ar2">→</span><div class="nd">Android views<small>Kotlin / Java</small></div><div class="nd">iOS views<small>Swift</small></div></div></div>
+  <p class="principle c" data-at="3" style="margin-top:28px">The phone doesn't speak CSS.</p>
+</section>
+
+<section class="slide" data-id="native3" data-steps="3" data-name="Q1 · Each phone has its own language"
+  data-notes="Step 1: this is how a native Android developer styles a blue box with padding and 20-size text. Step 2: the same thing on iOS. Different language, different names. Step 3: React Native's idea. You describe the style once, as a plain JavaScript object. React Native reads it and calls the Android code on Android and the iOS code on iOS. You are still styling, just in a form both phones can be given. That's the answer to Q1: there is no CSS engine, so styles are JavaScript objects that React Native translates.">
+  <div class="kicker"><b>Q1</b> · Why not a CSS file?</div>
+  <h2>Each phone has its own styling language</h2>
+  <div class="nat3">
+    <div class="ncard" data-at="1"><h4>Android · Java</h4><pre>box.setBackgroundColor(Color.BLUE);
+box.setPadding(10, 10, 10, 10);
+label.setTextSize(20);</pre></div>
+    <div class="ncard" data-at="2"><h4>iOS · Swift</h4><pre>box.backgroundColor = .blue
+box.layoutMargins = UIEdgeInsets(…)
+label.font = .systemFont(ofSize: 20)</pre></div>
+  </div>
+  <div class="trans" data-at="3">
+    <div class="ncard rn"><h4>React Native · one JS object</h4><pre>{ backgroundColor: "blue",
+  padding: 10,
+  fontSize: 20 }</pre></div>
+    <div class="mid2">translated<svg width="120" height="30" viewBox="0 0 120 30"><path d="M5 15h100M95 5l12 10-12 10" stroke="#0a8479" stroke-width="4" fill="none"/></svg></div>
+    <p class="principle" style="font-size:28px">Write it once. React Native translates it for each phone.</p>
+  </div>
+</section>
+
+<section class="slide" data-id="whyObj" data-steps="4" data-name="Q2 · Why the syntax looks different"
+  data-notes="Every difference follows from one fact: a style is a JavaScript object. Step 1: a style is a JavaScript object, so its keys are JavaScript names. In JavaScript a hyphen is the minus sign: background-color would be read as background MINUS color, two variables subtracted. So the hyphen is dropped and the next word gets a capital letter: backgroundColor (camelCase). Same for font-size to fontSize, margin-top to marginTop. Step 2: values that are words must be strings in quotes, like 'blue' or 'bold'. Step 3: sizes are plain numbers with no unit. What unit? That's Q3. Step 4: there are no selectors, classes or cascade. A style object is attached directly to one component. Exception to mention briefly: a Text inside another Text inherits text styles.">
+  <div class="kicker"><b>Q2</b> · It's a JavaScript object</div>
+  <h2>Why the syntax looks different</h2>
+  <div class="cmp2">
+    <div class="cmpr" data-at="1"><code class="w">background-color</code><i>→</i><code class="r">backgroundColor</code><span>In JS, "-" means minus</span></div>
+    <div class="cmpr" data-at="2"><code class="w">color: blue</code><i>→</i><code class="r">color: "blue"</code><span>Words are strings</span></div>
+    <div class="cmpr" data-at="3"><code class="w">font-size: 20px</code><i>→</i><code class="r">fontSize: 20</code><span>No units. Twenty what? (Q3)</span></div>
+    <div class="cmpr" data-at="4"><code class="w">.title { … }</code><i>→</i><code class="r">style={…}</code><span>No classes: style goes on the component</span></div>
+  </div>
+</section>
+
+<section class="slide" data-id="translate" data-steps="6" data-name="Activity · Translate this CSS"
+  data-notes="Activity, 3 minutes. Students write the React Native version in their notebooks first. Each click highlights the next CSS line in amber and reveals its translation on the right; ask someone to call it out just before you click and ask someone to call it out before you click. fontWeight takes a string: 'bold' or a number in quotes like '700'. Keys end with commas because it's an object.">
+  <div class="kicker"><b>Activity</b> · Translate it</div>
+  <h2>CSS → React Native</h2>
+  <div class="tr2" id="trBox">
+<pre class="css"><span class="ln">.card {</span><span class="ln" data-l="1">  background-color: #ffffff;</span><span class="ln" data-l="2">  padding: 16px;</span><span class="ln" data-l="3">  border-radius: 12px;</span><span class="ln" data-l="4">  margin-top: 8px;</span><span class="ln" data-l="5">  font-weight: bold;</span><span class="ln">}</span></pre>
+<pre><span class="ln">card: {</span><span class="rnl" data-l="1">  backgroundColor: "#ffffff",</span><span class="rnl" data-l="2">  padding: 16,</span><span class="rnl" data-l="3">  borderRadius: 12,</span><span class="rnl" data-l="4">  marginTop: 8,</span><span class="rnl" data-l="5">  fontWeight: "bold",</span><span class="ln">},</span></pre>
+  </div>
+  <p class="principle" style="margin-top:20px;font-size:28px">Drop the hyphen, capitalise the next word · drop px · put words in quotes</p>
+</section>
+
+<!-- ============ PART 2: INLINE vs STYLESHEET ============ -->
+<section class="slide" data-id="inlineProb" data-steps="2" data-name="Q2 · Inline styles everywhere"
+  data-notes="Inline style: the object written right inside the JSX. It works. Step 2: the designer says make every heading green. Count the places to change: three here, fifty in a real app. Ask what problems that causes: duplicated code, hard to read, easy to miss one.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="ipPhone"></div></div>
+    <div class="col" style="gap:16px">
+      <div class="head"><div class="kicker"><b>Q2</b> · Inline vs StyleSheet</div><h2>Inline styles <span class="coral">everywhere</span></h2></div>
+<pre class="code" id="ipCode" style="font-size:21px">&lt;Text style={{ fontSize: 24, color: "blue" }}&gt;Chats&lt;/Text&gt;
+…
+&lt;Text style={{ fontSize: 24, color: "blue" }}&gt;Calls&lt;/Text&gt;
+…
+&lt;Text style={{ fontSize: 24, color: "blue" }}&gt;Status&lt;/Text&gt;</pre>
+      <p class="principle c" data-at="2">"Make every heading green."<small>Three places to change. In a real app, fifty.</small></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="sheet" data-steps="2" data-name="Q2 · Name it once, use it everywhere"
+  data-notes="The idea: give the style a name once, then refer to it by name. Like a wardrobe: you pick outfits in advance instead of deciding every morning. StyleSheet.create takes an object of named styles. Each component uses styles.heading. Step 2: change the colour in ONE place and every heading changes. Benefits: reuse, cleaner JSX, one place to change.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="shPhone"></div></div>
+    <div class="col" style="gap:16px">
+      <div class="head"><div class="kicker"><b>Q2</b> · Inline vs StyleSheet</div><h2>Name it once. <span class="cyan">Use it everywhere.</span></h2></div>
+<pre class="code" id="shCode">const styles = StyleSheet.create({
+<span class="hl1">  heading: { fontSize: 24, color: "<span id="shCol">blue</span>" },</span>
+});
+
+&lt;Text style={styles.heading}&gt;Chats&lt;/Text&gt;
+&lt;Text style={styles.heading}&gt;Calls&lt;/Text&gt;
+&lt;Text style={styles.heading}&gt;Status&lt;/Text&gt;</pre>
+      <p class="principle" data-at="2">One change. Every heading updates.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="braces" data-steps="3" data-name="Q2 · {{ }} or { }?"
+  data-notes="Students always ask why inline needs double braces. Step 1: the outer braces mean 'JavaScript starts here' in JSX. Step 2: the inner braces are the object itself, written on the spot. Step 3: with StyleSheet, styles.title already IS an object, so you only need the outer braces. Nothing magic: it's always one pair for JSX plus whatever the object needs.">
+  <div class="kicker"><b>Q2</b> · Inline vs StyleSheet</div>
+  <h2>Why <span class="amber">{{ }}</span> here and <span class="cyan">{ }</span> there?</h2>
+  <div class="brc">
+    <div>
+      <div class="line">style=<span class="o" id="br1">{</span><span class="in" id="br2">{ color: "red" }</span><span class="o" id="br3">}</span></div>
+      <div class="anno2"><span class="a1" data-at="1">outer { } : "JavaScript starts here"</span><span class="a2" data-at="2">inner { } : a new object</span></div>
+    </div>
+    <div data-at="3">
+      <div class="line">style=<span class="o">{</span><span class="in">styles.title</span><span class="o">}</span></div>
+      <div class="anno2"><span class="a1">outer { } : JavaScript</span><span class="a2">already an object</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="combine" data-steps="3" data-name="Q2 · Combine styles with an array"
+  data-notes="Like adding two classes on the web. Step 1: pass an array of styles. Step 2: if two styles set the same property, the LATER one wins, so the base goes first and the override last. Step 3: the everyday pattern: a condition inside the array. When isActive is false, the expression is false and React Native skips it. Watch the button switch.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="cbPhone"></div></div>
+    <div class="col" style="gap:14px">
+      <div class="head"><div class="kicker"><b>Q2</b> · Inline vs StyleSheet</div><h2>Combine styles with <span class="cyan">an array</span></h2></div>
+      <div class="codestack">
+        <div class="lbl">1 · two styles on one component</div>
+<pre class="code" data-hl data-at="1">style={[styles.button, styles.active]}</pre>
+        <div class="lbl">2 · same property? the later one wins</div>
+<pre class="code" data-hl data-at="2">button: { backgroundColor: "#e7ecef", height: 46 },
+active: { backgroundColor: "#1f7aec" },</pre>
+        <div class="lbl">3 · apply it only when true</div>
+<pre class="code" data-hl data-at="3">style={[styles.button, isActive &amp;&amp; styles.active]}</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<section class="slide" data-id="refactor" data-steps="2" data-name="Activity · Refactor to StyleSheet"
+  data-notes="Activity, 5 minutes, in their own chat app. Open ChatList.js (or any screen) and move every inline style into a StyleSheet at the bottom of the file. Give each style a name that says what it IS (avatar, name, time), not what it looks like (blueText). Step 2 shows the shape of a good answer.">
+  <div class="kicker"><b>Activity</b> · 5 minutes · your chat app</div>
+  <h2>Refactor: inline → StyleSheet</h2>
+  <div class="tr2" id="rfBox" style="grid-template-columns:1fr">
+<pre id="rfA" style="font-size:23px;min-height:0">&lt;View style={{ flexDirection: "row", padding: 12 }}&gt;
+  &lt;Text style={{ fontWeight: "bold", fontSize: 16 }}&gt;
+    {item.name}
+  &lt;/Text&gt;
+  &lt;Text style={{ color: "#6d7d87", fontSize: 12 }}&gt;
+    {item.time}
+  &lt;/Text&gt;
+&lt;/View&gt;</pre>
+<pre id="rfB" style="font-size:23px;min-height:0;display:none">&lt;View style={styles.row}&gt;
+  &lt;Text style={styles.name}&gt;{item.name}&lt;/Text&gt;
+  &lt;Text style={styles.time}&gt;{item.time}&lt;/Text&gt;
+&lt;/View&gt;
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", padding: 12 },
+  name: { fontWeight: "bold", fontSize: 16 },
+  time: { color: "#6d7d87", fontSize: 12 },
+});</pre>
+  </div>
+  <p class="principle" style="margin-top:16px;font-size:27px">Name styles by what they are: <span class="cyan">row, name, time</span>. Not blueText.</p>
+</section>
+
+<!-- ============ PART 3: DIP ============ -->
+<!-- ============ Q3: PIXELS AND DP (simple) ============ -->
+<section class="slide" data-id="twenty" data-steps="2" data-name="Q3 · Twenty what?"
+  data-notes="On the web we always wrote a unit. In React Native we write a bare number. So what does 20 mean? Step 2: take guesses and keep them on the board. The next few slides answer it, starting from what a screen is made of.">
+  <div class="kicker"><b>Q3</b> · Numbers, not pixels</div>
+  <h2>fontSize: 20. <span class="amber">Twenty what?</span></h2>
+  <div class="vs"><div class="bigv">20<small>px</small></div><span class="vsx">vs</span><div class="bigv">20</div></div>
+  <div class="guess" data-at="2"><span class="pill2">Pixels?</span><span class="pill2">Millimetres?</span><span class="pill2">Something else?</span></div>
+</section>
+
+<section class="slide" data-id="dots" data-steps="3" data-name="Q3 · A screen is made of boxes"
+  data-notes="Start from zero. Step 1: zoom into any screen and you see tiny coloured squares. Each one is a pixel; call it a box. Everything you see is made of them. Step 2: two phones, same size in your hand. Phone A has big boxes: only 360 fit across. Phone B has tiny boxes: 1080 fit across, three times as many in the same space. Step 3: so the number of boxes tells you nothing about how big something looks. That's the whole problem with styling in pixels.">
+  <div class="kicker"><b>Q3</b> · Numbers, not pixels</div>
+  <h2>A screen is made of <span class="cyan">tiny boxes</span></h2>
+  <div class="dotrow">
+    <div class="dphone" data-at="1"><div class="dscr"></div><div class="zoom"><div class="zg" style="grid-template-columns:repeat(5,1fr)"></div></div><b>Phone A</b><span>big boxes · 360 across</span></div>
+    <div class="dphone" data-at="2"><div class="dscr"></div><div class="zoom"><div class="zg" style="grid-template-columns:repeat(15,1fr)"></div></div><b>Phone B</b><span>tiny boxes · 1080 across</span></div>
+    <p class="principle" data-at="3" style="align-self:center;font-size:34px">Same size in your hand.<small>Phone B fits 3 boxes where Phone A fits 1.</small></p>
+  </div>
+</section>
+
+<section class="slide" data-id="pxAct" data-steps="3" data-name="Activity · If we styled in boxes"
+  data-notes="Activity. Imagine React Native let us style in real boxes. We draw this smiley 12 boxes wide on both phones. Step 1: vote: will it look the same on both? Step 2: on Phone A, 12 big boxes make a big, blocky smiley. On Phone B, 12 tiny boxes make a smiley so small you can barely see it, though it is sharp. Same code, two different results. Step 3: that's why React Native doesn't use boxes.">
+  <div class="kicker"><b>Activity</b> · Vote first</div>
+  <h2>If we styled in boxes: <span class="ic" style="font-size:40px">width: 12</span></h2>
+  <div class="dotrow" style="margin-top:20px">
+    <div class="dphone tall"><div class="dscr" id="paA"></div><b>Phone A</b><span id="paLA">big boxes</span></div>
+    <div class="dphone tall"><div class="dscr" id="paB"></div><b>Phone B</b><span id="paLB">tiny boxes</span></div>
+    <div style="align-self:center;display:flex;flex-direction:column;gap:14px;width:420px">
+      <p class="principle" style="font-size:31px" id="paQ">Will it look the same on both?</p>
+      <p class="principle c" data-at="3" style="font-size:31px">Same code, different size.<small>Styling in boxes doesn't work.</small></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="paper" data-steps="3" data-name="Q3 · dp is like a centimetre"
+  data-notes="The idea of dp, with graph paper. Two sheets of the same size. Sheet A has big boxes: 1 box per centimetre. Sheet B has small boxes: 3 boxes per centimetre. Step 1: draw a line '4 boxes long' on both. On A it's 4 cm; on B it's only 1.3 cm. Counting boxes gives different sizes, exactly like the smiley. Step 2: now draw a line '4 cm long' with a ruler. Same length on both sheets. B just uses 12 small boxes to do it. Step 3: dp is the centimetre of the screen: a fixed size that's the same on every phone. For a feel of its size: 1 dp is about a sixth of a millimetre, so a 48 dp button is about the size of a fingertip.">
+  <div class="kicker"><b>Q3</b> · What is dp?</div>
+  <h2>dp is like a <span class="cyan">centimetre</span></h2>
+  <div class="sheets">
+    <div class="sheet"><div class="ruler"><span>0</span><span>1 cm</span><span>2</span><span>3</span><span>4</span><span>5</span></div><div class="grid" style="background-size:60px 60px"><div class="ln b" id="pLA1"></div><div class="ln c" id="pLA2"></div></div><b>Sheet A</b><span>1 box per cm</span></div>
+    <div class="sheet"><div class="ruler"><span>0</span><span>1 cm</span><span>2</span><span>3</span><span>4</span><span>5</span></div><div class="grid" style="background-size:20px 20px"><div class="ln b" id="pLB1"></div><div class="ln c" id="pLB2"></div></div><b>Sheet B</b><span>3 boxes per cm</span></div>
+  </div>
+  <div class="legend2"><span class="lg b" data-at="1">"4 boxes long": different lengths</span><span class="lg c" data-at="2">"4 cm long": the same length</span></div>
+  <p class="principle" data-at="3" style="margin-top:16px">dp is the centimetre of the screen.<small>A fixed size, the same on every phone. A 48 dp button ≈ a fingertip.</small></p>
+</section>
+
+<section class="slide" data-id="dpLen" data-steps="5" data-name="Q3 · How long is 1 dp?"
+  data-notes="If dp is like a centimetre, how long is it? Officially 1 dp is 1/160 of an inch, about 0.16 mm: a sixth of a millimetre. One row per click. About 63 dp make a centimetre. 160 dp make an inch. 48 dp is about 7.6 mm, the size of a fingertip, which is why 48 dp is the recommended size for anything you tap. A phone that is 390 dp wide has a screen about 6 cm across: check it against the phone in your hand. Honest caveat: phone makers pick x from a few rounded values like 2, 2.625 or 3, so 1 dp can be 10 to 15 percent bigger or smaller from phone to phone. iPhones use points, about 1/163 of an inch. Close enough to feel the same, not exact to the millimetre.">
+  <div class="kicker"><b>Q3</b> · What is dp?</div>
+  <h2>How long is <span class="cyan">1 dp</span>?</h2>
+  <div class="xtab">
+    <div class="xr hd"><span>dp</span><span>Real size</span><span style="grid-column:span 2">Feels like</span></div>
+    <div class="xr" data-at="1"><b>1 dp</b><span>≈ 0.16 mm</span><span style="grid-column:span 2;font-family:var(--f-body);font-weight:600">a sixth of a millimetre</span></div>
+    <div class="xr" data-at="2"><b>63 dp</b><span>≈ 1 cm</span><span style="grid-column:span 2;font-family:var(--f-body);font-weight:600">one centimetre on a ruler</span></div>
+    <div class="xr" data-at="3"><b>48 dp</b><span>≈ 7.6 mm</span><span style="grid-column:span 2;font-family:var(--f-body);font-weight:600">a fingertip: the tap size</span></div>
+    <div class="xr" data-at="4"><b>390 dp</b><span>≈ 6 cm</span><span style="grid-column:span 2;font-family:var(--f-body);font-weight:600">a phone screen's width</span></div>
+  </div>
+  <p class="principle" data-at="5" style="margin-top:18px">About the same on every phone.<small>Not exact to the millimetre: phones can differ by 10–15%.</small></p>
+</section>
+
+<section class="slide" data-id="dpFix" data-steps="2" data-name="Q3 · The fix: dp"
+  data-notes="React Native's fix: a unit that ignores box size, called dp (density-independent pixel). One dp is roughly the size of one big box on Phone A. Step 1: width 12 means 12 dp. Phone A uses 12 boxes. Phone B has boxes three times smaller, so it uses 3 boxes for every dp: 36 boxes. Step 2: result: same size on both phones, and sharper on Phone B because it uses more boxes for the same space. That's the answer to 'twenty what?': twenty dp.">
+  <div class="kicker"><b>Q3</b> · Numbers, not pixels</div>
+  <h2>React Native uses <span class="cyan">dp</span>: same size everywhere</h2>
+  <div class="dotrow" style="margin-top:20px">
+    <div class="dphone tall"><div class="dscr" id="dfA"></div><b>Phone A</b><span>12 dp = 12 boxes</span></div>
+    <div class="dphone tall"><div class="dscr" id="dfB"></div><b>Phone B</b><span>12 dp = 36 boxes</span></div>
+    <div style="align-self:center;display:flex;flex-direction:column;gap:14px;width:420px">
+      <p class="principle" style="font-size:31px"><span class="ic" style="font-size:28px">width: 12</span> means 12 dp.<small>A fixed size, like 12 cm on the paper.</small></p>
+      <p class="principle" data-at="2" style="font-size:31px">Same size on both.<small>Phone B just uses more boxes, so it looks sharper.</small></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="xMean" data-steps="4" data-name="Q3 · What is a 2x or 3x phone?"
+  data-notes="The x is a multiplier: how many boxes fit across one dp. Zoom into one dp of screen on three phones. Step 1: a 1x phone uses 1 box for one dp. Step 2: a 2x phone uses 2 boxes across (2 by 2, four boxes in the square). Step 3: a 3x phone uses 3 across (nine boxes). Most new phones are 3x; Phone B from the activity is a 3x phone. Step 4: React Native calls this number the pixel ratio, and you can read it with PixelRatio.get().">
+  <div class="kicker"><b>Q3</b> · Numbers, not pixels</div>
+  <h2>What is a <span class="amber">2x</span> or <span class="amber">3x</span> phone?</h2>
+  <p class="lead" style="margin-top:10px;font-size:32px">One dp of screen, zoomed in:</p>
+  <div class="dens">
+    <div class="dsq" data-at="1"><div class="g" style="grid-template-columns:1fr"><i></i></div><b>1x phone</b><span>1 box across</span></div>
+    <div class="dsq" data-at="2"><div class="g" style="grid-template-columns:1fr 1fr"><i></i><i></i><i></i><i></i></div><b>2x phone</b><span>2 boxes across</span></div>
+    <div class="dsq" data-at="3"><div class="g" style="grid-template-columns:1fr 1fr 1fr"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><b>3x phone</b><span>3 boxes across</span></div>
+  </div>
+  <p class="principle" data-at="4" style="margin-top:20px">x = boxes per dp, like boxes per cm. React Native calls it the <span class="cyan">pixel ratio</span>.</p>
+</section>
+
+<section class="slide" data-id="whoX" data-steps="3" data-name="Q3 · Who decides 2x or 3x?"
+  data-notes="You never decide x, and you never calculate it. The phone maker decides it when they build the screen, and it's stored in the phone. They choose it so the screen comes out about 360 to 430 dp wide, whatever the box count. Step 1: a budget phone with 720 boxes across is set to 2x: 720 / 2 = 360 dp wide. Step 2: a Pixel 7 has 1080 boxes across and x = 2.625: about 411 dp. An iPhone 14 has 1170 across and x = 3: 390 dp. x doesn't have to be a whole number. Step 3: so every phone ends up roughly the same width in dp, and that's why a design in dp looks the same everywhere. Your code asks the phone for both numbers: PixelRatio.get() gives x, useWindowDimensions() gives the width in dp.">
+  <div class="kicker"><b>Q3</b> · What is dp?</div>
+  <h2>Who decides <span class="amber">2x</span> or <span class="amber">3x</span>? <span class="cyan">The phone maker.</span></h2>
+  <div class="xtab">
+    <div class="xr hd"><span>Phone</span><span>Boxes across</span><span>x (set by maker)</span><span>Width in dp</span></div>
+    <div class="xr" data-at="1"><span>Budget phone</span><span>720</span><span>÷ 2</span><b>= 360 dp</b></div>
+    <div class="xr" data-at="2"><span>Pixel 7</span><span>1080</span><span>÷ 2.625</span><b>≈ 411 dp</b></div>
+    <div class="xr" data-at="2"><span>iPhone 14</span><span>1170</span><span>÷ 3</span><b>= 390 dp</b></div>
+  </div>
+  <p class="principle" data-at="3" style="margin-top:18px">Every phone ends up ~360–430 dp wide.<small>You don't pick x. The phone tells you: <span class="ic">PixelRatio.get()</span> and <span class="ic">useWindowDimensions()</span></small></p>
+</section>
+
+<section class="slide" data-id="findX" data-steps="2" data-name="Activity · Find your phone's x"
+  data-notes="Activity, 5 minutes. Students paste this into App.js and run it on their own phone with Expo Go. Ask four or five students with different phones to read out their numbers, and type them into the table (click a cell to type). Step 2, the point: the box counts and x values are all different, but the widths in dp are all close, roughly 360 to 430. That's dp doing its job. Note: width × x may be a few boxes off the advertised resolution because of rounding.">
+  <div class="kicker"><b>Activity</b> · 5 minutes · your own phone</div>
+  <h2>Find your phone's <span class="amber">x</span></h2>
+  <div class="fx2">
+<pre class="code" data-hl style="font-size:19px">const { width } = useWindowDimensions();
+const x = PixelRatio.get();
+
+&lt;Text&gt;x: {x}&lt;/Text&gt;
+&lt;Text&gt;width: {Math.round(width)} dp&lt;/Text&gt;
+&lt;Text&gt;boxes: {Math.round(width * x)}&lt;/Text&gt;</pre>
+    <div class="xtab fill">
+      <div class="xr hd"><span>Student</span><span>x</span><span>Width (dp)</span><span>Boxes</span></div>
+      <div class="xr"><span contenteditable></span><span contenteditable></span><b contenteditable></b><span contenteditable></span></div>
+      <div class="xr"><span contenteditable></span><span contenteditable></span><b contenteditable></b><span contenteditable></span></div>
+      <div class="xr"><span contenteditable></span><span contenteditable></span><b contenteditable></b><span contenteditable></span></div>
+      <div class="xr"><span contenteditable></span><span contenteditable></span><b contenteditable></b><span contenteditable></span></div>
+    </div>
+  </div>
+  <p class="principle" data-at="2" style="margin-top:16px">Different boxes, different x. <span class="cyan">Almost the same width in dp.</span></p>
+</section>
+<section class="slide" data-id="calc" data-steps="4" data-name="Q3 · How the phone calculates it"
+  data-notes="Now the calculation is just multiplication. We write width: 100. Step 1: on a 1x phone that's 100 times 1 = 100 boxes. Step 2: on a 2x phone, 100 times 2 = 200 boxes. Step 3: on a 3x phone, 300 boxes. The bars are the same length on all three phones: more boxes, same size. Step 4: the rule. You only ever write dp; the phone multiplies by its own x. If you're curious, PixelRatio.get() returns that x.">
+  <div class="kicker"><b>Q3</b> · Numbers, not pixels</div>
+  <h2><span class="ic" style="font-size:46px">width: 100</span> on three phones</h2>
+  <div class="calc3">
+    <div class="cph" data-at="1"><b>1x phone</b><div class="bar100"></div><p>100 × 1 = <em>100 boxes</em></p></div>
+    <div class="cph" data-at="2"><b>2x phone</b><div class="bar100"></div><p>100 × 2 = <em>200 boxes</em></p></div>
+    <div class="cph" data-at="3"><b>3x phone</b><div class="bar100"></div><p>100 × 3 = <em>300 boxes</em></p></div>
+  </div>
+  <div class="formula" data-at="4">boxes = dp × <span>x</span></div>
+</section>
+
+<section class="slide" data-id="dipQuiz" data-steps="6" data-name="Activity · Quick maths"
+  data-notes="Activity, 2 minutes. Read a question, give 15 seconds, then reveal. Q1: 100 times 3 = 300 boxes. Q2: 16 times 2 = 32 boxes. Q3 goes backwards: a phone 1080 boxes wide that is 3x is 1080 divided by 3 = 360 dp wide. Remember 360: it comes back when we talk about screen sizes.">
+  <div class="kicker"><b>Activity</b> · 15 seconds each</div>
+  <h2>Quick maths: boxes = dp × x</h2>
+  <div class="quiz">
+    <div class="qz" data-at="1"><p><code>width: 100</code> on a 3x phone. How many boxes?</p><div class="ans" data-at="2">300</div></div>
+    <div class="qz" data-at="3"><p><code>fontSize: 16</code> on a 2x phone. How many boxes?</p><div class="ans" data-at="4">32</div></div>
+    <div class="qz" data-at="5"><p>A 3x phone is 1080 boxes wide. How wide in dp?</p><div class="ans" data-at="6">360 dp</div></div>
+  </div>
+</section>
+
+
+
+
+
+
+
+
+
+
+<!-- ============ PART 4: RESPONSIVE ============ -->
+
+
+
+
+
+
+
+
+
+
+<!-- ============ PART 5: FLEX ============ -->
+<section class="slide" data-id="flexWhy" data-steps="2" data-name="Q4 · How do things get placed?"
+  data-notes="Screens differ, so we can't place things at fixed x, y coordinates. Instead we describe relationships: stack these, in this direction, spread them like this. That's flexbox; React Native has its own flexbox engine called Yoga. Step 2, the two differences from the web: every View is already a flex container (no display: flex needed), and the default direction is a column, top to bottom. On the web the default is a row.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="fwPhone"></div></div>
+    <div class="col">
+      <div class="head"><div class="kicker"><b>Q4</b> · Flex</div><h2>Describe relationships, <span class="cyan">not coordinates</span></h2></div>
+      <p class="principle">"Stack these, in this direction, spread like this."<small>That's flexbox.</small></p>
+      <div class="xlist good show" data-at="2">
+        <div><i>✓</i><span>Every View is already flex</span></div>
+        <div><i>↓</i><span>Default direction: column (web: row)</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="flexGrow" data-steps="3" data-name="Q4 · flex: share the space"
+  data-notes="flex takes a number and shares out the space that is left. Step 1: one child with flex 1 takes all of it, the whole screen. Step 2: three children with flex 1, 2 and 3: the space is cut into 6 parts; they get 1, 2 and 3 parts. Step 3: a common mistake. The parent must have space to share. If the parent has no height (no flex: 1 itself), the children have nothing to divide.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="fgPhone"></div></div>
+    <div class="col" style="gap:16px">
+      <div class="head"><div class="kicker"><b>Q4</b> · Flex</div><h2>flex: <span class="cyan">share the space</span></h2></div>
+<pre class="code" id="fgCode" style="font-size:21px"></pre>
+      <p class="principle" id="fgP"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="flexDir" data-steps="2" data-name="Q4 · flexDirection: the main axis"
+  data-notes="flexDirection picks the main axis: the direction children are stacked in. Column (default) stacks top to bottom; row places them side by side. The amber line is the main axis. The dashed line is the cross axis, always at right angles to it. Every other flex property is described relative to these two axes, so make sure this lands.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="fdPhone"></div></div>
+    <div class="col" style="gap:16px">
+      <div class="head"><div class="kicker"><b>Q4</b> · Flex</div><h2>flexDirection: <span class="amber">the main axis</span></h2></div>
+<pre class="code" id="fdCode" style="font-size:22px"></pre>
+      <div class="xlist good show"><div><i style="background:var(--amber-soft);color:var(--amber)">━</i><span>Main axis: the stacking direction</span></div><div><i>┆</i><span>Cross axis: at right angles</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="justify" data-steps="6" data-name="Q4 · justifyContent: along the main axis"
+  data-notes="justifyContent spreads children ALONG the main axis. Here the direction is column, so it moves them up and down. One value per click. flex-start (default): bunched at the start. center. flex-end. space-between: first and last at the edges, equal gaps between. space-around: equal space around each. space-evenly: all gaps equal, edges included. Note: React Native uses 'flex-start' and 'flex-end'.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="jcPhone"></div></div>
+    <div class="col" style="gap:16px">
+      <div class="head"><div class="kicker"><b>Q4</b> · Flex</div><h2>justifyContent: <span class="amber">along the main axis</span></h2></div>
+<pre class="code" id="jcCode" style="font-size:22px"></pre>
+      <div class="vals" id="jcVals"><span>flex-start</span><span>center</span><span>flex-end</span><span>space-between</span><span>space-around</span><span>space-evenly</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="align" data-steps="4" data-name="Q4 · alignItems: across"
+  data-notes="alignItems positions children ACROSS the main axis, on the cross axis. Direction is column, so it moves them left and right. flex-start, center, flex-end. Step 4: stretch is the DEFAULT. A child with no width stretches across the whole cross axis. That's why a View with no width fills the screen's width in a column.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="aiPhone"></div></div>
+    <div class="col" style="gap:16px">
+      <div class="head"><div class="kicker"><b>Q4</b> · Flex</div><h2>alignItems: <span class="cyan">across</span></h2></div>
+<pre class="code" id="aiCode" style="font-size:22px"></pre>
+      <div class="vals c" id="aiVals"><span>flex-start</span><span>center</span><span>flex-end</span><span>stretch (default)</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="swap" data-steps="2" data-name="Q4 · Change direction, they swap"
+  data-notes="The rule that removes the confusion. justifyContent always works on the main axis, alignItems on the cross axis. So when the direction changes, which one is horizontal changes too. Both phones have justifyContent center and alignItems flex-start. Step 1, column: centred vertically, at the left. Step 2, row: centred horizontally, at the top. Don't memorise 'horizontal' or 'vertical'; ask 'which way is the main axis?'. Room analogy from the old deck: justify = people huddle to a wall along the line; align = which row of the room they stand in.">
+  <div class="kicker"><b>Q4</b> · Flex</div>
+  <h2>Change the direction, <span class="amber">they swap</span></h2>
+  <div class="twin">
+    <div class="tw"><div class="pw" style="--s:.82"><div class="phone" id="swA"></div></div><div><div class="lbl2">column</div><pre>flexDirection: "column",
+justifyContent: "center",
+alignItems: "flex-start",</pre><p class="principle" style="font-size:24px;margin-top:12px">justify = up/down<small>align = left/right</small></p></div></div>
+    <div class="tw" data-at="2"><div class="pw" style="--s:.82"><div class="phone" id="swB"></div></div><div><div class="lbl2">row</div><pre>flexDirection: "row",
+justifyContent: "center",
+alignItems: "flex-start",</pre><p class="principle" style="font-size:24px;margin-top:12px">justify = left/right<small>align = up/down</small></p></div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="tall" data-steps="2" data-name="Q4 · Centered, but stuck at the top?"
+  data-notes="The most common flex bug. Step 1: justifyContent center on the container, but the box sits at the top. Why? The dashed outline is the container: it is only as tall as its content, so there is no extra space to centre in. Step 2: give the container flex: 1 so it fills the screen. Now there is space, and centring works.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="tlPhone"></div></div>
+    <div class="col" style="gap:16px">
+      <div class="head"><div class="kicker"><b>Q4</b> · Flex</div><h2>Centred, but <span class="coral">stuck at the top?</span></h2></div>
+<pre class="code" id="tlCode" style="font-size:22px"></pre>
+      <p class="principle" id="tlP"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="play" data-steps="4" data-name="Activity · Flex playground"
+  data-notes="Activity, 10 minutes. Each click shows a challenge. Students call out the three properties; you click the buttons to test their answer live. Wrong answers are great: let the phone show why. 1, everything in the middle: column, center, center. 2, a header bar, first and last at the edges: row, space-between, center. 3, bottom-right corner: column, flex-end, flex-end. 4, a tab bar along the bottom: row, space-evenly, flex-end. The answer appears in small text on the right of each challenge after you click it.">
+  <div class="pg">
+    <div class="pw" style="--s:1.22"><div class="phone" id="pgPhone"></div></div>
+    <div class="pgc">
+      <div class="kicker"><b>Activity</b> · Call it out, I'll click it</div>
+      <div class="chal" id="pgChal"><i>1</i><span id="pgChT"></span><span class="ansx" id="pgAns"></span></div>
+      <div class="pgrow"><span class="lbl2">flexDirection</span><div class="pgb" data-k="flexDirection"><button>column</button><button>row</button></div></div>
+      <div class="pgrow"><span class="lbl2">justifyContent</span><div class="pgb" data-k="justifyContent"><button>flex-start</button><button>center</button><button>flex-end</button><button>space-between</button><button>space-around</button><button>space-evenly</button></div></div>
+      <div class="pgrow"><span class="lbl2">alignItems</span><div class="pgb" data-k="alignItems"><button>flex-start</button><button>center</button><button>flex-end</button><button>stretch</button></div></div>
+      <div class="pgcode" id="pgCode"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PART 6: OTHER THINGS ============ -->
+<!-- ============ Q5: EVERY SCREEN SIZE ============ -->
+<section class="slide" data-id="sizes" data-steps="2" data-name="Q5 · dp fixed the dots, not the widths"
+  data-notes="dp makes 100 look the same size everywhere. But screens are still different widths: a small phone is about 320 dp wide, a normal phone about 390, a tablet 800 or more. Step 1: a card with width 360 on each. Step 2: on the small phone it spills off the edge; on the tablet it looks lost. A fixed number only fits the screen you tested on.">
+  <div class="kicker"><b>Q5</b> · Every screen size</div>
+  <h2><span class="ic" style="font-size:46px">width: 360</span> on three screens</h2>
+  <div class="devrow rdev" style="margin-top:30px" id="szRow">
+    <div class="dev" style="width:134px;height:240px"><div class="scr2" style="overflow:visible"><div class="rcard" style="width:151px;margin-left:0"></div><span class="warn" id="szW">off the edge</span></div><div class="cap3">Small phone<small>320 dp</small></div></div>
+    <div class="dev" style="width:164px;height:354px"><div class="scr2"><div class="rcard" style="width:151px"></div></div><div class="cap3">Phone<small>390 dp</small></div></div>
+    <div class="dev" style="width:336px;height:354px"><div class="scr2"><div class="rcard" style="width:151px"></div><span class="warn" id="szW2" style="top:90px">looks lost</span></div><div class="cap3">Tablet<small>800 dp</small></div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="pct" data-steps="1" data-name="Q5 · Percent: relative to the parent"
+  data-notes="The simplest fix: size relative to the parent. width 90 percent gives every screen a card 90 percent as wide as itself. Combine it with flex from the last part and most layouts never need a fixed width.">
+  <div class="kicker"><b>Q5</b> · Every screen size</div>
+  <h2>Percent: <span class="cyan">relative to the parent</span></h2>
+<pre class="code" style="margin-top:16px;font-size:26px">card: { width: "90%" }</pre>
+  <div class="devrow rdev" style="margin-top:24px" id="pcRow">
+    <div class="dev" style="width:134px;height:240px"><div class="scr2"><div class="rcard" style="width:90%"></div></div><div class="cap3">Small phone<small>320 dp</small></div></div>
+    <div class="dev" style="width:164px;height:300px"><div class="scr2"><div class="rcard" style="width:90%"></div></div><div class="cap3">Phone<small>390 dp</small></div></div>
+    <div class="dev" style="width:336px;height:300px"><div class="scr2"><div class="rcard" style="width:90%"></div></div><div class="cap3">Tablet<small>800 dp</small></div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="uwd" data-steps="2" data-name="Q5 · useWindowDimensions()"
+  data-notes="Sometimes you need the actual number: how wide is this screen right now? useWindowDimensions returns the window's width and height in dp, and re-renders your component when they change, for example when the phone rotates. Click the device buttons to switch screens. Step 1: read the size. Step 2: use it: a square that is always half the screen wide. The style is inline because the value is calculated while the app runs. That's exactly the 'one-off value' case from earlier. Older code uses Dimensions.get('window'), which does not update on rotation.">
+  <div class="uw">
+    <div class="uwl">
+      <div class="kicker"><b>Q5</b> · Every screen size</div>
+      <h2>useWindowDimensions()</h2>
+      <p class="lead" style="font-size:31px;margin-top:6px">Ask the screen how big it is.</p>
+      <div class="codestack" style="margin-top:14px">
+        <div class="lbl">1 · read the size (in dp)</div>
+<pre class="code" data-hl data-at="1" style="font-size:19px">const { width, height } = useWindowDimensions();</pre>
+        <div class="lbl">2 · use it: a square, half the screen wide</div>
+<pre class="code" data-hl data-at="2" style="font-size:19px">&lt;View style={{ width: width / 2, height: width / 2 }} /&gt;</pre>
+      </div>
+      <div class="devbtns" data-dev="uwd"><button data-w="320">Small phone</button><button data-w="390" class="on">Phone</button><button data-w="800">Tablet</button></div>
+    </div>
+    <div class="uwr"><div class="udev" id="uwDev"><div class="uscr"><div class="uread" id="uwRead"></div><div class="usq" id="uwSq"></div></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="uwdAct" data-steps="3" data-name="Activity · Boxes that fit any screen"
+  data-notes="Activity, 10 minutes, in a fresh App.js. Step 1, the challenge: three square boxes per row that exactly fill the width on every phone. 10 dp padding on each side and 10 dp gaps. Let them work it out on paper first: what do you subtract? Step 2, the answer: two paddings plus two gaps is 40, so size = (width - 40) / 3. Switch devices with the buttons; the maths updates live. Step 3, bonus: four per row on screens wider than 600 dp. Five spaces now (two paddings, three gaps), so subtract 50 and divide by 4. In general: (width - 20 - 10 × (perRow - 1)) / perRow.">
+  <div class="uw">
+    <div class="uwl">
+      <div class="kicker"><b>Activity</b> · 10 minutes</div>
+      <h2>Boxes that fit <span class="cyan">any screen</span></h2>
+      <p class="chal" style="margin-top:12px" id="uaChal"><i>Goal</i>3 squares per row, filling the width. 10 dp padding and gaps.</p>
+<pre class="code" data-hl data-at="2" style="margin-top:12px">const { width } = useWindowDimensions();
+const size = (width - 40) / 3;</pre>
+<pre class="code" data-hl data-at="3" style="margin-top:10px">const perRow = width &gt; 600 ? 4 : 3;</pre>
+      <div class="umath" id="uaMath"></div>
+      <div class="devbtns" data-dev="uwdAct"><button data-w="320">Small phone</button><button data-w="390" class="on">Phone</button><button data-w="800">Tablet</button></div>
+    </div>
+    <div class="uwr"><div class="udev" id="uaDev"><div class="uscr"><div class="ugrid" id="uaGrid"></div></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-id="props" data-steps="10" data-name="Activity · Guess the property"
+  data-notes="Activity. Build a card one property at a time. Before each click, read the property name and let them guess what it does. padding is space INSIDE the border; margin is space OUTSIDE (the amber halo). borderWidth and borderColor draw the edge. borderRadius rounds corners. backgroundColor fills it. color, fontSize and fontWeight style the text. Point out that color goes on the Text, not on the View.">
+  <div class="kicker"><b>Activity</b> · Guess before I click</div>
+  <h2>What does each one do?</h2>
+  <div class="pb2">
+    <div class="stagebox"><div class="mbox" id="pbM"><div class="pcard" id="pbC">Priya Sharma<br>Did you push the lab code?</div></div></div>
+    <div class="props" id="pbList">
+      <div class="prop"><code>padding</code><span>space inside the edge</span></div>
+      <div class="prop"><code>margin</code><span>space outside the edge</span></div>
+      <div class="prop"><code>borderWidth</code><span>how thick the edge is</span></div>
+      <div class="prop"><code>borderColor</code><span>the edge's colour</span></div>
+      <div class="prop"><code>borderRadius</code><span>rounds the corners</span></div>
+      <div class="prop"><code>backgroundColor</code><span>fills the box</span></div>
+      <div class="prop"><code>color</code><span>text colour (on Text)</span></div>
+      <div class="prop"><code>fontSize</code><span>text size in dp</span></div>
+      <div class="prop"><code>fontWeight</code><span>"bold" or "700"</span></div>
+      <div class="prop"><code>width / height</code><span>size in dp or %</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="gotchas" data-steps="4" data-name="Other things that surprise web developers"
+  data-notes="Four things that catch people coming from the web. 1: text styles don't flow down from a View. color on a View does nothing to the Text inside; style the Text. Only a Text nested inside another Text inherits. 2: images from the internet have no size until you give one; without width and height they're invisible. 3: gap puts space between children without margins on each one. 4: no hover, no media queries, no CSS grid. Use flex, percent and useWindowDimensions instead.">
+  <div class="kicker"><b>Other things</b> · Web habits that don't carry over</div>
+  <h2>Four surprises</h2>
+  <div class="gots">
+    <div class="got" data-at="1"><h3>Text doesn't inherit from View</h3>
+<pre>&lt;View style={{ color: "red" }}&gt;   ✕
+&lt;Text style={{ color: "red" }}&gt;   ✓</pre></div>
+    <div class="got" data-at="2"><h3>Network images need a size</h3>
+<pre>&lt;Image source={{ uri }}
+  style={{ width: 48, height: 48 }} /&gt;</pre></div>
+    <div class="got" data-at="3"><h3>gap spaces the children</h3>
+<pre>row: { flexDirection: "row", gap: 12 }</pre><p>No margin on every child.</p></div>
+    <div class="got" data-at="4"><h3>No hover, media queries, grid</h3><p>Use flex, % and useWindowDimensions instead.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-id="workshop" data-steps="5" data-name="Workshop · Style your chat row"
+  data-notes="Workshop, 20 minutes, in their chat app. Goal: make each chat row look like the phone. One hint per click if they get stuck. Every step uses something from today: StyleSheet, dp, flex direction, flex: 1 for the middle column, alignItems, borderRadius. Walk around and check that styles live in a StyleSheet at the bottom of the file, not inline.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="wkPhone"></div></div>
+    <div class="col" style="gap:12px">
+      <div class="head"><div class="kicker"><b>Workshop</b> · 20 minutes · ChatList.js</div><h2>Make your rows <span class="cyan">look like this</span></h2></div>
+      <div class="wk">
+        <div data-at="1"><i>1</i><span><b>A row: avatar, text, time</b><code>flexDirection: "row", alignItems: "center"</code></span></div>
+        <div data-at="2"><i>2</i><span><b>Round avatar</b><code>width: 48, height: 48, borderRadius: 24</code></span></div>
+        <div data-at="3"><i>3</i><span><b>Middle takes the leftover space</b><code>flex: 1</code></span></div>
+        <div data-at="4"><i>4</i><span><b>Name bold, message grey and smaller</b><code>fontWeight: "bold" · color: "#6d7d87"</code></span></div>
+        <div data-at="5"><i>5</i><span><b>Time and unread badge on the right</b><code>alignItems: "flex-end" · borderRadius: 10</code></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="statusBar" data-steps="3" data-name="Other things · The status bar"
+  data-notes="The status bar is the strip at the very top with the time, signal and battery. It belongs to the phone, but it's drawn on top of your app, so your app decides whether its icons are dark or light. Step 1, the problem: our header is dark blue and the status bar icons are dark too, so the time disappears. Step 2: the StatusBar component with style light makes the icons white. Step 3: hidden removes it completely, useful for full-screen screens like a video player or a game. In an Expo app the template already includes StatusBar from expo-status-bar with style auto: dark icons on a light app, light icons on a dark one.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="sbPhone"></div></div>
+    <div class="col" style="gap:16px">
+      <div class="head"><div class="kicker"><b>Other things</b> · StatusBar</div><h2>The status bar <span class="cyan">sits on your app</span></h2></div>
+      <div class="codestack">
+        <div class="lbl">the problem: dark icons on a dark header</div>
+<pre class="code" data-hl data-at="1">&lt;StatusBar style="dark" /&gt;</pre>
+        <div class="lbl">fix: light icons</div>
+<pre class="code" data-hl data-at="2">&lt;StatusBar style="light" /&gt;</pre>
+        <div class="lbl">full screen: hide it</div>
+<pre class="code" data-hl data-at="3">&lt;StatusBar hidden={true} /&gt;</pre>
+      </div>
+      <p class="principle" id="sbP"></p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-id="statusBarProps" data-steps="2" data-name="Other things · StatusBar properties"
+  data-notes="Step 1: import it from expo-status-bar and put it once in App.js, usually as the last child. A screen can render its own StatusBar to override it, for example a dark video screen. The properties: style is 'auto', 'light' or 'dark'; auto picks the opposite of the app's colour scheme. hidden shows or hides it. animated makes changes fade instead of jumping. backgroundColor works on Android only, and newer Android versions that draw the app edge-to-edge ignore it. Step 2: plain React Native has its own StatusBar with slightly different names: barStyle 'light-content' or 'dark-content' instead of style. Expo projects use expo-status-bar.">
+  <div class="kicker"><b>Other things</b> · StatusBar</div>
+  <h2>StatusBar: <span class="cyan">how to use it</span></h2>
+<pre class="code" data-hl style="margin-top:14px;font-size:22px">import { StatusBar } from "expo-status-bar";
+
+&lt;StatusBar style="light" hidden={false} animated={true} /&gt;</pre>
+  <div class="tools" style="margin-top:12px">
+    <div class="tool"><code>style</code><span>"auto" · "light" · "dark": icon colour</span></div>
+    <div class="tool"><code>hidden</code><span>true hides it: video, games</span></div>
+    <div class="tool"><code>animated</code><span>Changes fade in instead of jumping</span></div>
+    <div class="tool"><code>backgroundColor</code><span>Android only, ignored edge-to-edge</span></div>
+  </div>
+  <p class="principle" data-at="2" style="margin-top:12px;font-size:28px">Plain React Native: <span class="ic">barStyle="light-content"</span> instead of <span class="ic">style</span>.</p>
+</section>
+
+<section class="slide" data-id="recap" data-steps="1" data-name="Recap"
+  data-notes="Five answers to the five questions. The syntax will change between frameworks; these ideas won't.">
+  <div class="kicker"><b>Recap</b></div>
+  <h2>Remember the ideas. Look up the syntax.</h2>
+  <div class="rc5">
+    <div class="card2"><span class="tag r">Q1</span><h3>No CSS engine</h3><p>Styles are JS objects React Native translates.</p></div>
+    <div class="card2"><span class="tag a">Q2</span><h3>StyleSheet</h3><p>Name it once, use it everywhere.</p></div>
+    <div class="card2"><span class="tag c">Q3</span><h3>Numbers are dp</h3><p>boxes = dp × x. Same size on every phone.</p></div>
+    <div class="card2"><span class="tag a">Q4</span><h3>Flex</h3><p>Direction sets the main axis. justify along, align across.</p></div>
+    <div class="card2"><span class="tag c">Q5</span><h3>Fit any screen</h3><p>%, flex and useWindowDimensions.</p></div>
+  </div>
+</section>
+
+</div></div></div>
+
+<div class="bar">
+  <button class="btn" id="prevBtn" aria-label="Previous">←</button>
+  <button class="btn" id="nextBtn" aria-label="Next">→</button>
+  <span class="count" id="count">1/1</span>
+  <span class="title" id="barTitle"></span>
+  <div class="prog" id="prog"></div>
+  <button class="btn hide-sm" id="notesBtn">Notes</button>
+  <button class="btn hide-sm" id="fsBtn">Fullscreen</button>
+</div>
+<div class="notes" id="notes" hidden><h4>Speaker notes</h4><div id="notesText"></div></div>
+
+<script>
+(function(){
+const stage=document.getElementById('stage'),holder=document.getElementById('holder'),vpEl=document.getElementById('vp');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D=reduce?0:1;
+
+/* ---------- data ---------- */
+const BASE=[
+ ["Priya Sharma","Did you push the lab code?","10:42",2,"#e0736a"],
+ ["Rohan Verma","Viva is shifted to Friday","10:30",0,"#5b8def"],
+ ["CS-2B Class Group","Aman: who has the Expo QR?","10:12",14,"#2bb3a3"],
+ ["Ananya Iyer","Sent the Figma link","09:58",0,"#b072d6"],
+ ["Kabir Singh","bro the simulator is stuck","09:41",1,"#e3a33b"],
+ ["Meera Nair","Thanks! That fixed it","Yesterday",0,"#4fa36b"],
+ ["Arjun Patel","FlatList or ScrollView?","Yesterday",3,"#d65f8f"],
+ ["Hostel Block C","Water off till 6pm","Yesterday",0,"#6a7f8c"],
+ ["Ishita Rao","Capstone standup at 4","Mon",0,"#3f9fc9"],
+ ["Dev Malhotra","Check the PR comments","Mon",0,"#c9733f"]
+];
+const REPLIES=[["Yes, pushing in 5 mins","Done. Check the PR"],["Oh nice, more time","Same room?"],["I have it, sharing now","Sent"],["Opening it now","Looks good"],["Restart Metro with -c","Try that"],["Glad it worked","Anytime"],["Depends how long the list is","FlatList for the inbox"],["Noted","Ugh"],["I'll be there","Joining"],["On it","Fixed both"]];
+const chat=i=>{const b=BASE[i%BASE.length];return{id:String(i+1),name:b[0],message:b[1],time:b[2],unread:b[3],color:b[4],i:i%BASE.length};};
+const initials=n=>n.split(/[\s-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const CHEV='<svg width="9" height="14" viewBox="0 0 9 14"><path d="M7.5 1.5L2 7l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SICONS='<svg width="50" height="10" viewBox="0 0 54 11"><g fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="3" width="3" height="8" rx="1"/><rect x="13.5" y="1" width="3" height="10" rx="1"/></g><rect x="31" y="1" width="20" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="33" y="3" width="14" height="5.5" rx="1.2" fill="currentColor"/></svg>';
+const CHECK='<svg width="28" height="28" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="none" stroke="var(--cyan)" stroke-width="2"/><path d="M6.5 11.5l3 3 6-6.5" fill="none" stroke="var(--cyan)" stroke-width="2.2" stroke-linecap="round"/></svg><b>Checkpoint</b>';
+document.querySelectorAll('.cp').forEach(c=>c.insertAdjacentHTML('afterbegin',CHECK));
+
+function rowHTML(c){return `<div class="row"><div class="av" style="background:${c.color}">${initials(c.name)}</div><div class="rb"><div class="rn">${esc(c.name)}</div><div class="rm">${esc(c.message)}</div></div><div class="rt">${c.time}${c.unread?`<span class="ub">${c.unread}</span>`:''}</div></div>`;}
+const hdr=(title,back,right,cls='')=>`<div class="nh ${cls}"><span class="nb">${back?CHEV+'&nbsp;'+esc(back):''}</span><span class="nt">${esc(title)}</span><span class="nr">${right||''}</span></div>`;
+function sList(o={}){let r='';for(let i=0;i<(o.rows||9);i++)r+=rowHTML(chat(i));
+  const top=o.header===false?'<div class="bigt">Chats</div>':(o.double?hdr('Chats','')+hdr('Chats','','','inner'):hdr('Chats','',o.right||'',o.hcls||''));
+  return top+`<div class="body">${r}</div>`;}
+function sChat(c,o={}){const rp=REPLIES[c.i];
+  const top=o.plain?`<div class="plain-h"><span class="pb">← Back</span><b>${esc(c.name)}</b></div>`:hdr(o.title===undefined?c.name:o.title,o.back===undefined?'Chats':o.back);
+  return top+`<div class="body msgs"><span class="day">Today</span><div class="bub in">${esc(c.message)}</div><div class="bub out">${esc(rp[0])}</div><div class="bub in">Okay, ping me</div><div class="bub out">${esc(rp[1])}</div></div><div class="inbar"><i>Message</i><b></b></div>`;}
+function sProfile(c,back){return hdr('Profile',back||'Back')+`<div class="body"><div class="pf"><div class="av" style="background:${c.color}">${initials(c.name)}</div><b>${esc(c.name)}</b><span>last seen today</span></div><div class="prow">Media, links and docs</div><div class="prow">Mute notifications</div><div class="prow">Starred messages</div><div class="prow red">Block ${esc(c.name.split(' ')[0])}</div></div>`;}
+function sSettings(){return hdr('Settings','')+`<div class="body"><div class="pf"><div class="av" style="background:#13212b">A</div><b>Aadi</b><span>Learning React Native</span></div><div class="prow">Account</div><div class="prow">Privacy</div><div class="prow">Notifications</div><div class="prow">Storage and data</div><div class="prow">Help</div></div>`;}
+
+/* ---------- phone + nav ---------- */
+const TABBAR=a=>`<div class="tabbar"><button data-tab="chats" class="${a==='chats'?'act':''}"><svg width="20" height="18" viewBox="0 0 20 18"><path d="M3 2h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8l-4 3v-3H3a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="currentColor"/></svg>Chats</button><button data-tab="settings" class="${a==='settings'?'act':''}"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 1v3M9 14v3M1 9h3M14 9h3M3.3 3.3l2.1 2.1M12.6 12.6l2.1 2.1M3.3 14.7l2.1-2.1M12.6 5.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Settings</button></div>`;
+function phone(el,{tabs=false}={}){
+  el.innerHTML=`<div class="screen"><div class="island"></div><div class="sbar"><span>9:41</span>${SICONS}</div>${tabs?'<div class="host" style="bottom:52px"></div><div class="host" style="bottom:52px" hidden></div>'+TABBAR('chats'):'<div class="host"></div>'}<div class="home-ind"></div></div>`;
+  return el.querySelector('.screen');}
+class Nav{
+  constructor(host){this.host=host;this.screen=host.parentNode;this.st=[];}
+  _add(html,anim){const e=document.createElement('div');e.className='scr';e.innerHTML=html;if(anim&&D)e.classList.add('off');this.host.appendChild(e);if(anim&&D){void e.offsetWidth;e.classList.remove('off');}this.st.push(e);return e;}
+  top(){return this.st[this.st.length-1];}
+  reset(html){this.host.querySelectorAll('.scr').forEach(e=>e.remove());this.st=[];return this._add(html,false);}
+  push(html){const p=this.top();const e=this._add(html,true);if(p)p.classList.add('under');return e;}
+  popMany(k=1){if(this.st.length<2||k<1)return;const t=this.st.pop();for(let j=1;j<k&&this.st.length>1;j++)this.st.pop().remove();
+    t.classList.add('off');this.top().classList.remove('under');setTimeout(()=>t.remove(),450*D);}
+  pop(){this.popMany(1);}
+  replace(html){const o=this.st.pop();this._add(html,true);setTimeout(()=>o.remove(),460*D);}
+  cut(html){const e=this.reset(html);e.classList.add('flash');return e;}
+}
+const newNav=id=>new Nav(phone(document.getElementById(id)).querySelector('.host'));
+function dot(screen,x,y,cls='tapdot'){const d=document.createElement('div');d.className=cls;d.style.left=x+'px';d.style.top=y+'px';screen.appendChild(d);if(cls==='tapdot')setTimeout(()=>d.remove(),600);return d;}
+function tapRow(nav,i){const r=nav.top().querySelectorAll('.row')[i];if(!r)return null;r.classList.add('tap');setTimeout(()=>r.classList.remove('tap'),320);dot(nav.screen,112,r.offsetTop+24);return r;}
+function tapEl(nav,el){const r=el.getBoundingClientRect(),s=nav.screen.getBoundingClientRect(),k=s.width/224;dot(nav.screen,(r.left-s.left+r.width/2)/k,(r.top-s.top+r.height/2)/k);}
+function swipeBack(nav,done){const t=nav.top();if(!t)return;
+  if(!D){nav.pop();done&&done();return;}
+  const d=dot(nav.screen,8,260,'swipedot');t.style.transition='none';const start=performance.now();
+  (function f(now){const p=Math.min(1,(now-start)/650);d.style.left=(8+p*120)+'px';t.style.transform=`translateX(${p*55}%)`;
+    if(p<1)requestAnimationFrame(f);else{t.style.transition='';t.style.transform='';d.remove();nav.pop();done&&done();}})(start);}
+
+/* highlighter */
+function hl(src){const re=/(\/\/.*$)|('[^']*'|"[^"]*")|(<\/?[A-Z][\w.]*|(?<!=)\/?>)|\b(import|from|export|default|function|return|const|if)\b|\b([a-zA-Z]+)(?==[{'"])|\b(\d+)\b/gm;
+  let out='',last=0,m;while((m=re.exec(src))){out+=esc(src.slice(last,m.index));const t=esc(m[0]);
+    out+=m[1]?`<span class="t-c">${t}</span>`:m[2]?`<span class="t-s">${t}</span>`:m[3]?`<span class="t-tag">${t}</span>`:m[4]?`<span class="t-k">${t}</span>`:m[5]?`<span class="t-a">${t}</span>`:`<span class="t-n">${t}</span>`;last=m.index+m[0].length;}
+  return out+esc(src.slice(last));}
+document.querySelectorAll('pre[data-hl]').forEach(p=>{p.innerHTML=hl(p.textContent);});
+
+/* stage scale */
+function fit(){const r=vpEl.getBoundingClientRect();const K=Math.min((r.width-32)/1280,(r.height-16)/720);holder.style.width=1280*K+'px';holder.style.height=720*K+'px';stage.style.transform=`scale(${K})`;}
+addEventListener('resize',fit);fit();
+function rel(el){const a=el.getBoundingClientRect(),s=stage.getBoundingClientRect(),k=s.width/1280;return{x:(a.left-s.left)/k,y:(a.top-s.top)/k,w:a.width/k,h:a.height/k};}
+
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms*D));const clearT=()=>{timers.forEach(clearTimeout);timers=[];};
+const H={};
+function stagger(list,on){list.classList.remove('show');[...list.children].forEach((d,i)=>d.style.transitionDelay=(i*220*D)+'ms');if(on)later(()=>list.classList.add('show'),150);}
+
+/* ================= styling lecture hooks ================= */
+const $=id=>document.getElementById(id);
+const hostOf=id=>phone($(id)).querySelector('.host');
+
+/* commit grid */
+(function(){const g=$('cGrid');for(let i=0;i<140;i++)g.appendChild(document.createElement('i'));})();
+H.battle={step(){const cells=[...$('cGrid').children];cells.forEach(c=>c.className='');
+  let k=0;const tick=()=>{for(let j=0;j<4;j++){const c=cells[(k*4+j)%cells.length];const r=Math.random();c.className=r<.15?'':r<.4?'l1':r<.7?'l2':r<.9?'l3':'l4';}k++;if(k<35)later(tick,90);};tick();}};
+
+/* title: raw vs styled */
+const RAW=()=>`<div class="raw">${BASE.slice(0,8).map(b=>`<p>${esc(b[0])} ${esc(b[1])} ${b[2]}${b[3]?' '+b[3]:''}</p>`).join('')}</div>`;
+const stHost=hostOf('stPhone');
+H.stTitle={step(){let s=false;const flip=()=>{stHost.innerHTML=s?`<div class="scr" style="box-shadow:none">${sList()}</div>`:RAW();$('stCap').textContent=s?'with styles':'no styles';s=!s;later(flip,2600);};flip();}};
+
+/* headings demo */
+const HD=()=>`<div class="hdemo"><div class="hh">Chats</div><div class="tx">Priya: did you push the lab code?</div><div class="tx">Rohan: viva is on Friday</div><div class="hh">Calls</div><div class="tx">Missed call from Kabir</div><div class="hh">Status</div><div class="tx">3 new updates</div></div>`;
+const ipHost=hostOf('ipPhone');const ipSrc=$('ipCode').textContent;
+H.inlineProb={step(n){ipHost.innerHTML=HD();const L=ipSrc.split('\n');$('ipCode').innerHTML=L.map((l,i)=>n>=2&&i%2===0?`<span class="mark">${esc(l)}</span>`:esc(l)).join('\n');}};
+const shHost=hostOf('shPhone');
+H.sheet={step(n){shHost.innerHTML=HD();$('shCol').textContent='blue';const l=$('shCode').querySelector('.hl1');l.className='hl1';
+  if(n>=2){later(()=>{$('shCol').textContent='green';l.className='hl1 markg';shHost.querySelectorAll('.hh').forEach(h=>h.classList.add('g'));},700);}}};
+
+/* braces */
+H.braces={step(n){['br1','br3'].forEach(i=>$(i).classList.toggle('hi',n===1));$('br2').classList.toggle('hi',n===2);}};
+
+/* combine */
+const cbHost=hostOf('cbPhone');
+H.combine={step(n){cbHost.innerHTML=`<div class="btndemo"><div class="rbtn" id="cbB">Follow</div><div class="tx" id="cbT" style="font:600 13px var(--f-mono);text-align:center;color:#4a5e6c"></div></div>`;
+  const b=$('cbB'),t=$('cbT');
+  if(n<3){b.classList.toggle('act',true);t.textContent='[button, active]';return;}
+  let a=false;const f=()=>{a=!a;b.classList.toggle('act',a);t.textContent='isActive = '+a;later(f,1500);};f();}};
+
+/* same pixels */
+H.samepx={step(n){const e1=$('spE1'),e2=$('spE2');
+  if(n===1){[e1,e2].forEach(e=>{e.style.width=e.style.height='60px';});$('spM1').textContent=$('spM2').textContent='200 px?';}
+  else{e1.style.width=e1.style.height='33px';e2.style.width=e2.style.height='55px';$('spM1').textContent=$('spM2').textContent='200 px';}}};
+
+/* fixed sizes */
+H.sizes={step(n){const r=$('szRow');const cards=r.querySelectorAll('.rcard');cards[0].classList.toggle('over',n>=2);$('szW').classList.toggle('on',n>=2);$('szW2').classList.toggle('on',n>=2);}};
+
+/* responsive code */
+H.respCode={step(n){const r=$('rcRow');const devs=[...r.querySelectorAll('.dev')];
+  $('rcH').textContent=n>=2?'Change the layout by screen size':'Percent sizes';
+  $('rcCode1').style.display=n>=2?'none':'';$('rcCode2').style.display=n>=2?'':'none';
+  devs.forEach((d,i)=>{const c=d.querySelector('.rcard'),g=d.querySelector('.rgrid');c.style.display=n>=2?'none':'';g.style.display=n>=2?'':'none';
+    const cols=i===2?2:1;g.style.gridTemplateColumns=`repeat(${cols},1fr)`;g.innerHTML='<i></i>'.repeat(cols===2?6:3);
+    if(n<2){c.style.width='0';void c.offsetWidth;c.style.width='90%';}});}};
+
+/* flex phone helper */
+function fxPhone(id,n=3,lbl){const host=hostOf(id);host.innerHTML=`<div class="fx">${[...Array(n)].map((_,i)=>`<div class="bx c${i+1}">${lbl?lbl[i]:i+1}</div>`).join('')}</div>`;
+  const fx=host.querySelector('.fx');return{host,fx,bx:[...fx.children],scr:host.parentNode};}
+const setFx=(fx,o)=>{fx.style.flexDirection=o.d||'column';fx.style.justifyContent=o.j||'flex-start';fx.style.alignItems=o.a||'flex-start';};
+const codeOf=o=>`container: {\n  flex: 1,\n  flexDirection: "${o.d||'column'}",${o.j?`\n  justifyContent: "${o.j}",`:''}${o.a?`\n  alignItems: "${o.a}",`:''}\n}`;
+
+/* flexWhy */
+const fw=fxPhone('fwPhone');setFx(fw.fx,{});
+H.flexWhy={step(){}};
+
+/* flexGrow */
+const fg=fxPhone('fgPhone',3);
+H.flexGrow={step(n){const{fx,bx}=fg;setFx(fx,{a:'stretch'});fx.style.bottom='0';fx.classList.remove('o');
+  bx.forEach((b,i)=>{b.classList.add('auto');b.style.display=(n===1&&i>0)?'none':'';b.style.flex=n===1?'1':String(i+1);b.textContent=n===1?'flex: 1':'flex: '+(i+1);b.style.fontSize='16px';});
+  if(n===1){$('fgCode').textContent='container: { flex: 1 },\nbox: { flex: 1 },';$('fgP').innerHTML='One child, flex: 1.<small>It takes all the space.</small>';}
+  if(n===2){$('fgCode').textContent='a: { flex: 1 },\nb: { flex: 2 },\nc: { flex: 3 },';$('fgP').innerHTML='1 + 2 + 3 = 6 parts.<small>They get 1/6, 2/6 and 3/6 of the space.</small>';}
+  if(n===3){fx.style.bottom='auto';fx.classList.add('o');$('fgCode').textContent='container: { },   // no flex\na: { flex: 1 }, b: { flex: 2 }, …';$('fgP').innerHTML='No space to share.<small>The parent needs room first: give it flex: 1.</small>';}
+}};
+
+/* flexDirection with axes */
+const fd=fxPhone('fdPhone');fd.fx.style.background='transparent';fd.fx.style.zIndex='6';
+function axes(scr,dir){scr.querySelectorAll('.axw').forEach(e=>e.remove());const mk=(css,lab,lcss,col)=>{const d=document.createElement('div');d.className='axis axw';d.style.cssText=css;const l=document.createElement('span');l.className='axl';l.textContent=lab;l.style.cssText=lcss+`;background:${col}`;d.appendChild(l);scr.appendChild(d);};
+  if(dir==='column'){mk('left:112px;top:46px;height:440px;border-left:4px solid #b06600','main','left:8px;top:380px','#b06600');mk('left:10px;top:270px;width:204px;border-top:4px dashed #0a8479','cross','left:150px;top:8px','#0a8479');}
+  else{mk('left:10px;top:270px;width:204px;border-top:4px solid #b06600','main','left:150px;top:36px','#b06600');mk('left:112px;top:46px;height:440px;border-left:4px dashed #0a8479','cross','left:8px;top:8px','#0a8479');}}
+H.flexDir={step(n){const d=n===1?'column':'row';setFx(fd.fx,{d,j:'center',a:'center'});axes(fd.scr,d);$('fdCode').textContent=`flexDirection: "${d}",`+(n===1?'   // default':'')+`\njustifyContent: "center",\nalignItems: "center",`;}};
+
+/* justify */
+const JV=['flex-start','center','flex-end','space-between','space-around','space-evenly'];
+const jc=fxPhone('jcPhone');
+H.justify={step(n){const j=JV[n-1];setFx(jc.fx,{d:'column',j,a:'center'});jc.fx.style.gap='0px';$('jcCode').textContent=codeOf({d:'column',j,a:'center'});[...$('jcVals').children].forEach((s,i)=>s.classList.toggle('on',i===n-1));}};
+/* align */
+const AV=['flex-start','center','flex-end','stretch'];
+const ai=fxPhone('aiPhone');
+H.align={step(n){const a=AV[n-1];setFx(ai.fx,{d:'column',j:'center',a});ai.bx.forEach(b=>{b.style.width=a==='stretch'?'auto':'';b.style.alignSelf='';});$('aiCode').textContent=codeOf({d:'column',j:'center',a});[...$('aiVals').children].forEach((s,i)=>s.classList.toggle('on',i===n-1));}};
+/* swap */
+const swa=fxPhone('swA'),swb=fxPhone('swB');setFx(swa.fx,{d:'column',j:'center',a:'flex-start'});setFx(swb.fx,{d:'row',j:'center',a:'flex-start'});
+H.swap={step(){}};
+/* tall gotcha */
+const tl=fxPhone('tlPhone',1,['Hi']);
+H.tall={step(n){setFx(tl.fx,{d:'column',j:'center',a:'center'});tl.fx.style.bottom=n===1?'auto':'0';tl.fx.classList.toggle('o',true);
+  $('tlCode').textContent=n===1?'container: {\n  justifyContent: "center",\n  alignItems: "center",\n}':'container: {\n  flex: 1,          // fill the screen\n  justifyContent: "center",\n  alignItems: "center",\n}';
+  $('tlP').innerHTML=n===1?'The container is only as tall as its content.<small>No extra space to centre in.</small>':'flex: 1 gives it the whole screen.<small>Now there is space, so centring works.</small>';
+  $('tlP').className=n===1?'principle c':'principle';}};
+
+/* playground */
+const pg=fxPhone('pgPhone');const PS={flexDirection:'column',justifyContent:'flex-start',alignItems:'flex-start'};
+const CH=[['Everything in the middle of the screen',{flexDirection:'column',justifyContent:'center',alignItems:'center'}],
+ ['A header bar: first and last at the edges',{flexDirection:'row',justifyContent:'space-between',alignItems:'flex-start'}],
+ ['All three in the bottom-right corner',{flexDirection:'column',justifyContent:'flex-end',alignItems:'flex-end'}],
+ ['A tab bar spread along the bottom',{flexDirection:'row',justifyContent:'space-evenly',alignItems:'flex-end'}]];
+let pgStep=1;
+function pgRender(){const fx=pg.fx;fx.style.flexDirection=PS.flexDirection;fx.style.justifyContent=PS.justifyContent;fx.style.alignItems=PS.alignItems;
+  pg.bx.forEach(b=>{b.style.width=PS.alignItems==='stretch'?'auto':'';b.style.height='';});
+  if(PS.alignItems==='stretch'&&PS.flexDirection==='row')pg.bx.forEach(b=>{b.style.height='auto';});
+  document.querySelectorAll('#pgCode').forEach(c=>c.innerHTML=`container: {\n  flex: 1,\n  flexDirection: <b>"${PS.flexDirection}"</b>,\n  justifyContent: <b>"${PS.justifyContent}"</b>,\n  alignItems: <b>"${PS.alignItems}"</b>,\n}`);
+  document.querySelectorAll('.pgb').forEach(g=>[...g.children].forEach(b=>b.classList.toggle('on',b.textContent===PS[g.dataset.k])));
+  const want=CH[pgStep-1][1];const ok=Object.keys(want).every(k=>want[k]===PS[k]);const a=$('pgAns');a.classList.toggle('on',ok);a.textContent=ok?'✓ Solved':'';}
+document.querySelectorAll('.pgb').forEach(g=>[...g.children].forEach(b=>b.onclick=e=>{e.stopPropagation();PS[g.dataset.k]=b.textContent;pgRender();}));
+H.play={step(n){pgStep=n;Object.assign(PS,{flexDirection:'column',justifyContent:'flex-start',alignItems:'flex-start'});
+  $('pgChal').querySelector('i').textContent=n;$('pgChT').textContent=CH[n-1][0];pgRender();}};
+
+/* property builder */
+/* translate activity */
+H.translate={step(n){const box=$('trBox');const k=n-1;
+  box.querySelectorAll('.rnl').forEach(l=>{const i=+l.dataset.l;l.classList.toggle('on',i<=k);l.classList.toggle('now',i===k);});
+  box.querySelectorAll('.css .ln').forEach(l=>{l.classList.toggle('now',!!l.dataset.l&&+l.dataset.l===(k<5?k+1:0));});}};
+const PROPS=[c=>{c.style.padding='16px';},m=>{},c=>{c.style.border='2px solid #13212b';},c=>{c.style.borderColor='#1f7aec';},c=>{c.style.borderRadius='16px';},c=>{c.style.background='#eaf2fe';},c=>{c.style.color='#0b3d91';},c=>{c.style.fontSize='21px';},c=>{c.style.fontWeight='700';},c=>{c.style.width='300px';}];
+H.props={step(n){const c=$('pbC'),m=$('pbM');c.removeAttribute('style');m.classList.remove('mg');
+  for(let i=0;i<n;i++){PROPS[i](c);if(i===1)m.classList.add('mg');}
+  [...$('pbList').children].forEach((p,i)=>{p.classList.toggle('done',i<n-1);p.classList.toggle('now',i===n-1);});}};
+
+/* workshop */
+const wkHost=hostOf('wkPhone');wkHost.innerHTML=`<div class="scr" style="box-shadow:none">${sList()}</div>`;
+
+
+/* ---------- v2: dots / dp / screens ---------- */
+document.querySelectorAll('.zg').forEach(g=>{const n=+getComputedStyle(g).gridTemplateColumns.split(' ').length||5;const c=g.style.gridTemplateColumns.match(/repeat\((\d+)/);const k=c?+c[1]:5;g.innerHTML='<i></i>'.repeat(k*k);});
+const SMILE=['....YYYY....','..YYYYYYYY..','.YYYYYYYYYY.','.YYKYYYYKYY.','YYYKYYYYKYYY','YYYYYYYYYYYY','YYYYYYYYYYYY','YYKYYYYYYKYY','.YYKYYYYKYY.','.YYYKKKKYYY.','..YYYYYYYY..','....YYYY....'];
+const pxSmiley=c=>`<div class="pxs" style="width:${12*c}px;height:${12*c}px">${SMILE.join('').split('').map(ch=>`<i style="width:${c}px;height:${c}px;background:${ch==='Y'?'#f5c518':ch==='K'?'#13212b':'transparent'}"></i>`).join('')}</div>`;
+const smoothSmiley=s=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" style="transition:all .7s cubic-bezier(.2,.7,.2,1)"><circle cx="50" cy="50" r="48" fill="#f5c518"/><ellipse cx="34" cy="38" rx="6" ry="9" fill="#13212b"/><ellipse cx="66" cy="38" rx="6" ry="9" fill="#13212b"/><path d="M26 60 Q50 84 74 60" stroke="#13212b" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`;
+const Q_HTML='<span style="font:800 70px var(--f-display);color:var(--dim)">?</span>';
+H.pxAct={step(n){const A=$('paA'),B=$('paB');
+  if(n===1){A.innerHTML=Q_HTML;B.innerHTML=Q_HTML;$('paLA').textContent='big boxes';$('paLB').textContent='tiny boxes';$('paQ').innerHTML='Will it look the same on both?';return;}
+  A.innerHTML=pxSmiley(7);B.innerHTML=pxSmiley(2.3);$('paLA').textContent='12 big boxes: big, blocky';$('paLB').textContent='12 tiny boxes: too small';
+  $('paQ').innerHTML='No.<small>Phone A: big and blocky. Phone B: tiny but sharp.</small>';}};
+H.dpFix={step(n){$('dfA').innerHTML=pxSmiley(7);const B=$('dfB');B.innerHTML=smoothSmiley(28);if(n===1){later(()=>{const s=B.querySelector('svg');if(s){s.setAttribute('width',84);s.setAttribute('height',84);}},500);}else{const s=B.querySelector('svg');s.setAttribute('width',84);s.setAttribute('height',84);}}};
+document.querySelectorAll('.cph .bar100').forEach((b,i)=>{const n=10*(i+1);b.style.gridTemplateColumns=`repeat(${n},1fr)`;b.innerHTML='<i></i>'.repeat(n);});
+
+/* useWindowDimensions demos */
+const US=0.5;const devW={uwd:390,uwdAct:390};let uwStep=1,uaStep=1;
+function uwRender(){const w=devW.uwd;$('uwDev').style.width=(w*US+18)+'px';
+  $('uwRead').innerHTML=`width: ${w}`+(uwStep>=2?`<br>width / 2 = ${w/2}`:'');
+  const q=$('uwSq');const sz=uwStep>=2?w/2*US:0;q.style.width=q.style.height=sz+'px';q.style.opacity=uwStep>=2?1:0;}
+function uaRender(){const w=devW.uwdAct;$('uaDev').style.width=(w*US+18)+'px';
+  const perRow=(uaStep>=3&&w>600)?4:3;const spaces=20+10*(perRow-1);const size=(w-spaces)/perRow;
+  const g=$('uaGrid');g.style.padding=(10*US)+'px';g.style.gap=(10*US)+'px';
+  const n=perRow*3;if(g.children.length!==n)g.innerHTML='<i></i>'.repeat(n);[...g.children].forEach(b=>{b.style.width=b.style.height=(size*US)+'px';});
+  $('uaMath').innerHTML=uaStep>=2?`(${w} − ${spaces}) / ${perRow} = <b>${size.toFixed(1)} dp</b>`:`width = ${w} dp`;}
+document.querySelectorAll('.devbtns').forEach(g=>[...g.children].forEach(b=>b.onclick=e=>{e.stopPropagation();devW[g.dataset.dev]=+b.dataset.w;[...g.children].forEach(x=>x.classList.toggle('on',x===b));g.dataset.dev==='uwd'?uwRender():uaRender();}));
+H.uwd={step(n){uwStep=n;uwRender();}};
+H.uwdAct={step(n){uaStep=n;uaRender();}};
+
+H.refactor={step(n){$('rfA').style.display=n>=2?'none':'';$('rfB').style.display=n>=2?'':'none';}};
+H.paper={step(n){const set=(id,w)=>{const e=$(id);e.style.width='0';if(w)later(()=>{e.style.width=w+'px';},150);};
+  set('pLA1',n>=1?240:0);set('pLB1',n>=1?80:0);set('pLA2',n>=2?240:0);set('pLB2',n>=2?240:0);}};
+document.addEventListener('keydown',e=>{if(e.target.isContentEditable)e.stopPropagation();},true);
+/* status bar */
+function mkTag(scr,c,t,x,y){const e=document.createElement('div');e.className='tagp '+c;e.textContent=t;e.style.left=x+'px';e.style.top=y+'px';scr.appendChild(e);return e;}
+const sbHost=hostOf('sbPhone');const sbBar=sbHost.parentNode.querySelector('.sbar');
+sbHost.innerHTML=`<div class="scr" style="box-shadow:none"><div style="background:#0f2a44;color:#fff;padding:44px 14px 12px;font:800 22px var(--f-display)">Chats</div><div class="body">${BASE.slice(0,8).map((b,i)=>rowHTML(chat(i))).join('')}</div></div>`;
+const sbTag=mkTag(sbHost.parentNode,'c','↑ where is the time?',12,86);
+H.statusBar={step(n){sbBar.style.transition='color .4s, opacity .4s';sbBar.style.color=n===1?'#13212b':'#ffffff';sbBar.style.opacity=n===3?0:1;sbTag.classList.toggle('show',n===1);
+  const p=$('sbP');p.className=n===1?'principle c':'principle';
+  p.innerHTML=n===1?'Dark icons on a dark header.<small>The status bar is drawn on top of your app.</small>':n===2?'style="light": white icons.<small>Now the time is visible.</small>':'hidden: gone.<small>For full-screen video or games.</small>';}};
+/* ---------- engine ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+const prog=document.getElementById('prog');slides.forEach(()=>prog.appendChild(document.createElement('i')));
+let cur=0,step=1,t0=performance.now();
+const stepsOf=i=>+slides[i].dataset.steps||1;const hookOf=i=>H[slides[i].dataset.id]||{};
+function builds(){slides[cur].querySelectorAll('[data-at]').forEach(e=>{e.classList.toggle('on',+e.dataset.at<=step);e.classList.toggle('now',+e.dataset.at===step&&stepsOf(cur)>1);});}
+function chrome(){document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.getElementById('barTitle').textContent=slides[cur].dataset.name;
+  [...prog.children].forEach((d,i)=>d.className=i<cur?'done':i===cur?'now':'');document.getElementById('notesText').textContent=slides[cur].dataset.notes||'';
+  try{history.replaceState(null,'','#s'+(cur+1));}catch(e){}}
+function runStep(){clearT();stage.querySelectorAll('.env').forEach(e=>e.remove());builds();hookOf(cur).step?.(step);}
+function go(i,st){slides[cur].classList.remove('active');cur=Math.max(0,Math.min(slides.length-1,i));step=st||1;slides[cur].classList.add('active');t0=performance.now();chrome();runStep();}
+function next(){if(step<stepsOf(cur)){step++;runStep();}else if(cur<slides.length-1)go(cur+1,1);}
+function prev(){if(step>1){step--;runStep();}else if(cur>0)go(cur-1,stepsOf(cur-1));}
+document.getElementById('nextBtn').onclick=next;document.getElementById('prevBtn').onclick=prev;
+const notes=document.getElementById('notes');document.getElementById('notesBtn').onclick=()=>{notes.hidden=!notes.hidden;};
+document.getElementById('fsBtn').onclick=()=>{try{const r=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();r&&r.catch&&r.catch(()=>{});}catch(e){}};
+addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter')&&e.target.closest('#stage'))return;
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='n'||e.key==='N')notes.hidden=!notes.hidden;else if(e.key==='Home')go(0,1);else if(e.key==='End')go(slides.length-1,1);});
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)(d<0?next:prev)();tx=null;});
+function loop(now){hookOf(cur).tick?.(now-t0,now);requestAnimationFrame(loop);}
+const m=/^#s(\d+)$/.exec(location.hash);
+slides[0].classList.add('active');go(m?(+m[1]-1):0,1);requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>

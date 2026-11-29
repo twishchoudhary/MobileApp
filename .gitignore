@@ -1,0 +1,13 @@
+.DS_Store
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+*.log
+chat.db
+chat.db-wal
+chat.db-shm
+.claude/
+ios/
+android/

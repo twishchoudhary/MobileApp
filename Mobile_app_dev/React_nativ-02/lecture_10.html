@@ -1,0 +1,1208 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>One App, Many Screens</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* Light theme, single look by choice (projector). Layout: fixed 1280x720 stage scaled to the screen. Projector-first: phone on the left, one idea on the right, nothing under 15px. Cyan = navigation, amber = your code / the hard way, coral = problems. */
+:root{
+  color-scheme: light;
+  --bg:#e6ecef; --bench:#f8fafb; --panel:#ffffff; --line:#d2dce2; --fg:#122029; --muted:#4a5e6c; --dim:#8a9ba6;
+  --amber:#b06600; --amber-soft:rgba(214,138,20,.14);
+  --cyan:#0a8479; --cyan-soft:rgba(10,132,121,.11);
+  --coral:#cc3d33; --coral-soft:rgba(204,61,51,.11);
+  --code-bg:#f1f5f7; --code-fg:#1b2a33; --top-card:#e2f3f1; --nat:#e9f6f4; --on-accent:#ffffff;
+  --ios-bg:#f6f8f9; --ios-bar:#fbfcfd; --ios-fg:#13212b; --ios-muted:#6d7d87; --ios-line:#e3e8eb; --ios-blue:#1f7aec; --ios-bubble:#e7ecef;
+  --f-display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body:"Figtree", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);overflow:hidden}
+.viewport{position:fixed;inset:0;bottom:calc(52px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center;
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+.holder{position:relative;flex:none}
+#stage{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:var(--bench);border-radius:18px;overflow:hidden;
+  box-shadow:0 0 0 1px var(--line), 0 30px 70px -40px rgba(18,32,41,.35);
+  background-image:radial-gradient(circle at 1px 1px, rgba(18,32,41,.075) 1px, transparent 0);background-size:24px 24px}
+.slide{position:absolute;inset:0;padding:36px 56px;display:none}
+.slide.active{display:block;animation:enter .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes enter{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+.kicker{font:600 18px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.kicker b{color:var(--cyan);font-weight:700}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance}
+h2{font-size:50px;font-weight:800;letter-spacing:-.02em;line-height:1.05;margin-top:12px}
+h3{font-size:28px;font-weight:700}
+p{margin:0;line-height:1.4}
+.lead{font-size:28px;color:var(--muted);line-height:1.35}
+.amber{color:var(--amber)} .cyan{color:var(--cyan)} .coral{color:var(--coral)} .muted{color:var(--muted)}
+.ic{font-family:var(--f-mono);font-size:.85em;background:var(--panel);border:1px solid var(--line);padding:1px 8px;border-radius:6px;white-space:nowrap}
+[data-at]{opacity:0;transform:translateY(14px);transition:opacity .45s ease, transform .55s cubic-bezier(.2,.7,.2,1)}
+[data-at].on{opacity:1;transform:none}
+
+/* layout: phone left, content right */
+.split{display:grid;grid-template-columns:292px 1fr;gap:56px;height:100%}
+.split>.pw{align-self:center}
+.col{display:flex;flex-direction:column;gap:22px;min-width:0;padding-top:4px}
+.col>.head{display:flex;flex-direction:column}
+
+/* code */
+pre.code{margin:0;background:var(--code-bg);border:1px solid var(--line);border-radius:14px;padding:16px 20px;font:19px/1.5 var(--f-mono);color:var(--code-fg);overflow:auto;white-space:pre}
+.t-k{color:#7a3bc2} .t-s{color:#2c7a30} .t-c{color:#7f909b;font-style:italic} .t-tag{color:var(--cyan)} .t-a{color:var(--amber)} .t-n{color:#c2410c}
+.ctitle{font:600 15px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--amber);margin-bottom:8px}
+.codestack{background:var(--code-bg);border:1px solid var(--line);border-radius:14px;padding:10px 0}
+.codestack pre.code{border:none;border-radius:0;background:none;padding:3px 20px;overflow:visible;transition:background .4s, box-shadow .4s, opacity .45s, transform .55s}
+.codestack pre.code.now{background:var(--cyan-soft);box-shadow:inset 4px 0 0 var(--cyan)}
+.codestack .lbl{font:600 15px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:8px 20px 2px}
+
+/* checkpoint */
+.cp{position:absolute;right:56px;bottom:26px;display:flex;align-items:center;gap:12px;background:var(--panel);border:2px solid rgba(10,132,121,.55);border-radius:999px;padding:9px 22px 9px 12px;font:600 21px var(--f-body)}
+.cp svg{flex:none}
+.cp b{color:var(--cyan);font:700 15px var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+
+/* phone (240x520 base, scaled by --s) */
+.pw{width:calc(240px * var(--s,1));height:calc(520px * var(--s,1));flex:none}
+.pw>.phone{transform:scale(var(--s,1));transform-origin:0 0}
+.phone{position:relative;width:240px;height:520px;border-radius:40px;background:#04080b;padding:8px;box-sizing:border-box;
+  box-shadow:0 0 0 2px #2c3d48, inset 0 0 0 1px #1a252c, 0 30px 50px -26px rgba(18,32,41,.55)}
+.screen{position:relative;width:100%;height:100%;border-radius:33px;overflow:hidden;background:var(--ios-bg);color:var(--ios-fg)}
+.island{position:absolute;top:9px;left:50%;width:76px;height:22px;border-radius:12px;background:#000;transform:translateX(-50%);z-index:30}
+.sbar{position:absolute;top:0;left:0;right:0;height:37px;display:flex;justify-content:space-between;align-items:center;padding:3px 20px 0 24px;font:600 11.5px var(--f-body);z-index:29;color:var(--ios-fg);pointer-events:none}
+.home-ind{position:absolute;bottom:6px;left:50%;width:88px;height:4px;border-radius:2px;background:#13212b;transform:translateX(-50%);z-index:31;opacity:.85;pointer-events:none}
+.host{position:absolute;inset:0;overflow:hidden}
+.scr{position:absolute;inset:0;background:var(--ios-bg);display:flex;flex-direction:column;
+  transition:transform .45s cubic-bezier(.2,.8,.2,1), filter .45s;box-shadow:-10px 0 24px -14px rgba(0,0,0,.45)}
+.scr.under{transform:translateX(-30%);filter:brightness(.86)}
+.scr.off{transform:translateX(100%)}
+.scr.flash{animation:flash .3s}
+@keyframes flash{0%{filter:brightness(1.7) saturate(0)}100%{filter:none}}
+.nh{flex:none;height:79px;padding:37px 12px 0 8px;box-sizing:border-box;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:var(--ios-bar);border-bottom:1px solid var(--ios-line);position:relative;z-index:2}
+.nh.inner{height:42px;padding-top:0}
+.nh.slidein{animation:hdrIn .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes hdrIn{from{transform:translateY(-100%);opacity:0}to{transform:none;opacity:1}}
+.nt{font:700 14px var(--f-body);max-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .3s}
+.nt.ping{animation:ping .7s}
+@keyframes ping{30%{color:var(--ios-blue);transform:scale(1.12)}}
+.nb{color:var(--ios-blue);font:500 13px var(--f-body);display:flex;align-items:center;gap:1px;white-space:nowrap;overflow:hidden;min-width:0}
+.nr{justify-self:end;color:var(--ios-blue);font:600 13px var(--f-body)}
+.bigt{flex:none;padding:42px 14px 8px;font:800 23px/1 var(--f-display);letter-spacing:-.02em;border-bottom:1px solid var(--ios-line);background:var(--ios-bg)}
+.plain-h{flex:none;padding:42px 12px 9px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ios-line)}
+.plain-h .pb{font:600 11.5px var(--f-body);color:var(--ios-blue);border:1px solid var(--ios-blue);border-radius:6px;padding:3px 7px}
+.plain-h b{font:700 14px var(--f-body)}
+.body{flex:1;overflow:hidden;min-height:0}
+.row{height:48px;display:flex;align-items:center;gap:9px;padding:0 12px;border-bottom:1px solid var(--ios-line);background:var(--ios-bg);transition:background .15s}
+.row.tap{background:#d9e2e7}
+.av{width:31px;height:31px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 11px var(--f-body);color:#fff}
+.rb{flex:1;min-width:0}
+.rn{font:700 12.5px/1.2 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm{font:400 11px/1.3 var(--f-body);color:var(--ios-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font:500 9.5px var(--f-body);color:var(--ios-muted)}
+.ub{min-width:15px;height:15px;border-radius:8px;background:var(--ios-blue);color:#fff;font:700 8.5px/15px var(--f-body);text-align:center;padding:0 4px}
+.msgs{display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:6px}
+.day{align-self:center;font:600 9.5px var(--f-body);color:var(--ios-muted);background:#eaeef1;border-radius:6px;padding:2px 8px;margin:4px 0}
+.bub{max-width:78%;padding:7px 11px;border-radius:14px;font:12px/1.35 var(--f-body);margin:3px 10px}
+.bub.in{background:var(--ios-bubble);align-self:flex-start;border-bottom-left-radius:4px}
+.bub.out{background:var(--ios-blue);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.inbar{flex:none;padding:6px 10px 18px;display:flex;gap:8px;align-items:center;border-top:1px solid var(--ios-line);background:var(--ios-bar)}
+.inbar i{flex:1;height:26px;border-radius:13px;border:1px solid var(--ios-line);background:#fff;font:normal 11px/26px var(--f-body);color:#a1adb4;padding-left:10px}
+.inbar b{width:26px;height:26px;border-radius:50%;background:var(--ios-blue)}
+.pf{display:flex;flex-direction:column;align-items:center;padding:18px 0 12px;gap:4px;border-bottom:1px solid var(--ios-line)}
+.pf .av{width:62px;height:62px;font-size:20px}
+.pf b{font:700 15px var(--f-body);margin-top:6px} .pf span{font:400 11px var(--f-body);color:var(--ios-muted)}
+.prow{height:41px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid var(--ios-line);font:500 12.5px var(--f-body)}
+.prow::after{content:"›";color:#a1adb4;font-size:16px}
+.prow.red{color:#d64a40}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:52px;display:flex;border-top:1px solid var(--ios-line);background:var(--ios-bar);z-index:25;padding-bottom:12px}
+.tabbar button{flex:1;appearance:none;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 9.5px var(--f-body);color:#8a98a1;cursor:pointer;padding:0}
+.tabbar button.act{color:var(--ios-blue)}
+.tapdot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(204,61,51,.35);border:2px solid var(--coral);z-index:40;pointer-events:none;animation:tap .55s ease-out forwards}
+@keyframes tap{0%{transform:scale(.4);opacity:0}30%{transform:scale(1);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.swipedot{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(10,132,121,.35);border:2px solid var(--cyan);z-index:40;pointer-events:none}
+.qbubble{position:absolute;z-index:41;background:var(--coral);color:#fff;font:800 26px var(--f-display);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.qbubble.show{transform:scale(1)}
+.cutflash{position:absolute;inset:0;z-index:35;background:#fff;opacity:0;pointer-events:none}
+.cutflash.go{animation:cutf .35s ease}
+@keyframes cutf{0%{opacity:.85}100%{opacity:0}}
+.cutlbl{position:absolute;left:50%;top:44%;z-index:36;transform:translate(-50%,-50%) rotate(-6deg) scale(.6);background:var(--coral);color:#fff;font:800 22px var(--f-display);padding:6px 14px;border-radius:8px;opacity:0;transition:all .25s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
+.cutlbl.go{opacity:1;transform:translate(-50%,-50%) rotate(-6deg) scale(1)}
+
+/* bottom bar */
+.bar{position:fixed;left:0;right:0;bottom:0;height:calc(52px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));
+  display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);background:var(--bg)}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:600 13px var(--f-body);padding:7px 12px;border-radius:8px;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn:focus-visible,.op:focus-visible,.node:focus-visible,.tabbar button:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.bar .title{font:600 13px var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.prog{flex:none;display:flex;gap:4px}
+.prog i{display:block;width:10px;height:4px;border-radius:2px;background:var(--line)}
+.prog i.done{background:var(--dim)} .prog i.now{background:var(--cyan)}
+.count{font:600 12px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:640px){.prog,.bar .hide-sm{display:none}}
+.notes{position:fixed;right:max(16px, env(safe-area-inset-right,0px));bottom:calc(64px + env(safe-area-inset-bottom,0px));width:min(460px, calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px;line-height:1.5;color:var(--fg);box-shadow:0 20px 40px -20px rgba(18,32,41,.4)}
+.notes h4{margin:0 0 6px;font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+.hint{font:500 15px var(--f-mono);color:var(--dim);position:absolute;right:30px;bottom:22px}
+
+/* shared */
+.tag{font:700 15px var(--f-mono);letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:6px;white-space:nowrap}
+.tag.c{background:var(--cyan-soft);color:var(--cyan)} .tag.a{background:var(--amber-soft);color:var(--amber)} .tag.r{background:var(--coral-soft);color:var(--coral)}
+.xlist{display:flex;flex-direction:column;gap:18px}
+.xlist div{display:flex;gap:16px;align-items:center;font:600 28px/1.25 var(--f-body);opacity:0;transform:translateX(-14px);transition:all .4s ease}
+.xlist.show div{opacity:1;transform:none}
+.xlist i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 20px var(--f-mono);font-style:normal}
+.xlist.bad i{background:var(--coral-soft);color:var(--coral)}
+.xlist.good i{background:var(--cyan-soft);color:var(--cyan)}
+.term{background:#0f1a21;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.term .tb{display:flex;gap:8px;padding:10px 14px;border-bottom:1px solid #22323c;align-items:center}
+.term .tb i{width:12px;height:12px;border-radius:50%;background:#2b3d49}
+.term .tb i:nth-child(1){background:#f0675d}.term .tb i:nth-child(2){background:#f2a93b}.term .tb i:nth-child(3){background:#47d1c3}
+.term .tb span{margin-left:8px;font:600 15px var(--f-mono);color:#7d93a0}
+.term .tbody{padding:14px 18px;font:19px/1.6 var(--f-mono);color:#d6e1e6;white-space:pre-wrap;word-break:break-word}
+.term .p{color:#47d1c3} .term .ok{color:#8fd694} .term .lg{color:#f2a93b;font-weight:700} .term .d{color:#6b8290} .term .caret{background:#47d1c3}
+.caret{display:inline-block;width:10px;height:20px;background:var(--cyan);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.logline{animation:logIn .3s ease}
+@keyframes logIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.callout{font:700 30px/1.25 var(--f-display);border-left:5px solid var(--cyan);padding:6px 0 6px 20px}
+.callout.a{border-color:var(--amber)}
+
+/* title */
+.title-wrap{display:grid;grid-template-columns:1fr 292px;gap:60px;height:100%;align-items:center}
+.title-wrap h1{font-size:108px;font-weight:800;line-height:.92;letter-spacing:-.035em;margin-top:22px}
+.title-wrap h1 em{font-style:normal;color:var(--cyan)}
+.chips{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+.chip{font:600 19px var(--f-mono);border:1px solid var(--line);padding:8px 14px;border-radius:999px;color:var(--muted)}
+
+/* roadmap */
+.road{position:absolute;left:56px;right:56px;top:190px;height:480px}
+.road svg{position:absolute;left:0;top:0;overflow:visible}
+.road .track-line{fill:none;stroke:var(--line);stroke-width:4}
+.road .draw{fill:none;stroke:var(--cyan);stroke-width:5;stroke-linecap:round;opacity:.7}
+.node{position:absolute;transform:translate(-50%,-50%) scale(0);width:60px;height:60px;border-radius:50%;background:var(--panel);border:3px solid var(--cyan);display:grid;place-items:center;font:800 26px var(--f-display);color:var(--fg);cursor:pointer;transition:transform .5s cubic-bezier(.3,1.6,.5,1);padding:0}
+.node.hard{border-color:var(--amber)}
+.node.stretch{border-style:dashed}
+.node.pop{transform:translate(-50%,-50%) scale(1)}
+.node:hover{background:var(--cyan);color:var(--on-accent)}
+.node .lbl{position:absolute;top:72px;width:190px;left:50%;transform:translateX(-50%);font:600 21px/1.2 var(--f-body);color:var(--fg);text-align:center;pointer-events:none}
+.legend-row{position:absolute;right:56px;top:52px;display:flex;gap:12px}
+
+/* problem map */
+.appmap{position:relative;width:800px;height:330px}
+.appmap svg{position:absolute;inset:0}
+.appmap path{fill:none;stroke:var(--cyan);stroke-width:3;stroke-dasharray:400;stroke-dashoffset:400;transition:stroke-dashoffset .8s ease}
+.appmap path.show{stroke-dashoffset:0}
+.mscr{position:absolute;width:190px;height:108px;border-radius:14px;background:var(--panel);border:2px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:8px;transform:scale(.6);opacity:0;transition:all .45s cubic-bezier(.3,1.5,.5,1)}
+.mscr.show{transform:none;opacity:1}
+.mscr b{font:700 26px var(--f-display)}
+.mscr i{display:block;height:8px;border-radius:4px;background:var(--line)}
+.mscr i:nth-child(3){width:70%}
+.mscr.here{border-color:var(--cyan)}
+.ways{display:flex;gap:16px;flex-wrap:wrap}
+.way{font:700 24px var(--f-body);padding:12px 20px;border-radius:12px;border:2px solid}
+.way.a{color:var(--amber);border-color:rgba(176,102,0,.5);background:var(--amber-soft)}
+.way.c{color:var(--cyan);border-color:rgba(10,132,121,.5);background:var(--cyan-soft)}
+
+/* folders */
+.fold{display:grid;grid-template-columns:500px 1fr;gap:48px;margin-top:30px;align-items:start}
+.tree{font:22px/1.85 var(--f-mono);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 24px}
+.tree div{transition:all .45s ease;white-space:nowrap}
+.tree .nw{color:var(--cyan)} .tree .hl{color:var(--amber)} .tree .mut{color:var(--dim)}
+.tree .new{max-height:0;opacity:0;overflow:hidden}
+.tree.after .new{max-height:44px;opacity:1}
+.tree .badge{font:700 14px var(--f-mono);background:var(--cyan);color:var(--on-accent);border-radius:5px;padding:2px 7px;margin-left:10px;vertical-align:3px}
+
+/* stack viz */
+.svz{display:grid;grid-template-columns:300px 1fr;gap:30px;align-items:start}
+.cards-cap{font:600 16px var(--f-mono);color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.cards-cap b{color:var(--cyan)}
+.cards{position:relative;height:392px;border-left:2px dashed var(--line);border-right:2px dashed var(--line);border-bottom:3px solid var(--line);border-radius:0 0 14px 14px}
+.scard{position:absolute;left:12px;right:12px;height:54px;border-radius:12px;background:var(--panel);border:2px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px;transition:bottom .4s cubic-bezier(.2,.8,.2,1), transform .4s cubic-bezier(.2,.8,.2,1), opacity .35s, background .3s, border-color .3s}
+.scard b{font:700 23px var(--f-display)}
+.scard span{font:500 16px var(--f-mono);color:var(--muted);white-space:nowrap}
+.scard.top{border-color:var(--cyan);background:var(--top-card);box-shadow:0 8px 22px -12px rgba(10,132,121,.6)}
+.scard.in{transform:translateY(-60px);opacity:0}
+.scard.out{transform:translateX(120px);opacity:0}
+.scard.flashc{animation:flashc .6s}
+@keyframes flashc{40%{background:var(--cyan);color:var(--on-accent)}}
+.ops{display:grid;gap:10px}
+.ops.two{grid-template-columns:1fr 1fr}
+.op{appearance:none;border:2px solid var(--line);background:var(--panel);color:var(--fg);font:600 18px var(--f-mono);padding:11px 12px;border-radius:10px;cursor:pointer;text-align:left;transition:border-color .2s, transform .1s;white-space:nowrap}
+.op:hover{border-color:var(--cyan)} .op:active{transform:scale(.97)}
+.op .fn{color:var(--cyan)} .op .ar{color:#2c7a30}
+.op.reset{color:var(--muted);font-family:var(--f-body);text-align:center}
+.slog{margin-top:18px;min-height:96px;font-size:22px;line-height:1.4;border-left:4px solid var(--cyan);padding:4px 0 4px 16px;color:var(--fg)}
+.rules{display:flex;gap:12px;flex-wrap:wrap}
+.rules span{font:600 21px var(--f-body);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px}
+.rules b{color:var(--cyan)}
+
+/* install */
+.inst{display:grid;grid-template-columns:620px 1fr;gap:40px;margin-top:30px;align-items:start}
+.pkgs{display:flex;flex-direction:column;gap:14px}
+.pkg{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 18px;opacity:.3;transition:all .4s}
+.pkg.lit{opacity:1;border-color:rgba(10,132,121,.55)}
+.pkg code{font:600 18px var(--f-mono);color:var(--cyan);display:block;margin-bottom:4px}
+.pkg p{font-size:21px;color:var(--fg)}
+.layers{position:relative;display:flex;flex-direction:column;gap:30px;width:760px;margin:34px auto 0}
+.layer{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 22px;display:flex;align-items:baseline;justify-content:space-between;gap:20px}
+.layer small{font:600 16px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.layer b{font:600 25px var(--f-mono)}
+.layer.you{border-color:rgba(176,102,0,.6)} .layer.you b{color:var(--amber)}
+.layer.nat{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0;background:none;border:none}
+.layer.nat div{background:var(--nat);border:2px solid rgba(10,132,121,.45);border-radius:14px;padding:14px 22px;display:flex;flex-direction:column;gap:4px}
+.layer:not(:last-child)::after{content:"";position:absolute;left:50%;bottom:-32px;height:30px;border-left:3px dashed var(--line)}
+.pulse{position:absolute;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 18px var(--cyan);z-index:3}
+
+/* compare */
+.cmp{display:grid;grid-template-columns:auto 1fr;gap:56px;height:100%;align-items:center}
+.pair{display:grid;grid-template-columns:240px 240px;gap:30px}
+.phlabel{margin-bottom:12px}
+
+/* params */
+.readout{font:19px/1.55 var(--f-mono);background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:12px 18px;color:var(--muted)}
+.readout b{color:var(--amber);font-weight:700}
+.env{position:absolute;z-index:60;background:var(--amber);color:#fff;font:700 17px var(--f-mono);padding:8px 12px;border-radius:9px;pointer-events:none;box-shadow:0 10px 24px -8px rgba(176,102,0,.7);white-space:nowrap}
+
+/* tabs */
+.tree2{display:flex;flex-direction:column;gap:10px}
+.tree2 .tn{display:inline-block;align-self:flex-start;font:600 18px var(--f-mono);padding:7px 12px;border-radius:9px;border:2px solid var(--line);background:var(--panel);color:var(--muted);transition:all .3s}
+.tree2 .tn.mount{color:var(--fg);border-color:rgba(10,132,121,.55)}
+.tree2 .tn.act{background:var(--cyan);color:var(--on-accent);border-color:var(--cyan)}
+.tree2 .tk{margin-left:20px;padding-left:18px;border-left:3px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.tree2 .tk.h{flex-direction:row;flex-wrap:wrap}
+.tabsgrid{display:grid;grid-template-columns:1fr 290px;gap:28px;align-items:start}
+.tc{display:grid;grid-template-columns:1fr 414px;gap:40px;margin-top:26px;align-items:start}
+.minis{display:grid;grid-template-columns:195px 195px;gap:24px}
+.minis p{font:600 21px var(--f-body);margin-top:12px;text-align:center}
+.bracket{position:absolute;left:-12px;top:30px;height:70px;width:9px;border:3px solid var(--coral);border-right:none;border-radius:6px 0 0 6px;z-index:50}
+
+/* recap / try */
+.recap{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:30px}
+.rc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:30px 32px;display:flex;flex-direction:column;gap:14px;min-height:200px}
+.rc h3{font-size:42px}
+.rc p{font-size:28px;color:var(--muted)}
+.steps{display:flex;flex-direction:column;gap:22px;margin-top:34px}
+.steps div{display:flex;gap:20px;align-items:center;font:600 30px/1.3 var(--f-body)}
+.steps b{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid var(--amber);color:var(--amber);display:grid;place-items:center;font:800 24px var(--f-display)}
+.bonus{margin-top:34px;font-size:25px;color:var(--muted);border:2px dashed var(--dim);border-radius:14px;padding:16px 22px}
+.bonus b{color:var(--amber)}
+
+
+/* nav types */
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:28px;justify-items:center;text-align:center}
+.ty h3{font-size:32px;margin-top:16px}
+.ty p{font-size:22px;color:var(--muted);margin-top:4px}
+.drawer{position:absolute;top:0;bottom:0;left:0;width:78%;background:#fff;z-index:28;transform:translateX(-102%);transition:transform .4s cubic-bezier(.2,.8,.2,1);padding-top:44px;box-shadow:8px 0 24px -12px rgba(0,0,0,.4)}
+.drawer.open{transform:none}
+.dim{position:absolute;inset:0;background:rgba(10,20,26,.38);opacity:0;transition:opacity .4s;z-index:27;pointer-events:none}
+.dim.open{opacity:1}
+.drawer .dh{padding:8px 16px 14px;font:800 19px var(--f-display);color:var(--ios-fg);border-bottom:1px solid var(--ios-line);margin-bottom:8px}
+.drawer .dh small{display:block;font:500 10.5px var(--f-body);color:var(--ios-muted);margin-top:3px}
+.ditem{padding:10px 16px;font:600 13px var(--f-body);color:var(--ios-fg);margin-right:14px;border-radius:0 20px 20px 0;transition:background .2s,color .2s}
+.ditem.act{background:#e6f0fd;color:var(--ios-blue)}
+.ham{color:var(--ios-fg)!important;padding-left:6px}
+.tt{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--ios-bg)}
+.tt-h{padding:42px 14px 8px;font:800 22px/1 var(--f-display);letter-spacing:-.02em;background:var(--ios-bar);color:var(--ios-fg)}
+.tt-tabs{display:flex;position:relative;background:var(--ios-bar);border-bottom:1px solid var(--ios-line)}
+.tt-tabs span{flex:1;text-align:center;padding:10px 0;font:700 12px var(--f-body);color:#8a98a1;transition:color .3s}
+.tt-tabs span.act{color:var(--ios-blue)}
+.tt-ind{position:absolute;bottom:-1px;left:0;width:33.3333%;height:3px;background:var(--ios-blue);border-radius:2px;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.tt-pager{flex:1;overflow:hidden;min-height:0}
+.tt-track{display:flex;width:300%;height:100%;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.tt-page{width:33.3333%;overflow:hidden}
+.which{display:flex;flex-direction:column;gap:14px;margin-top:26px}
+.wr{display:grid;grid-template-columns:52px 230px 1fr;align-items:center;gap:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 22px}
+.wr svg{display:block;fill:none;stroke:var(--cyan);stroke-width:2.5}
+.wr b{font:800 30px var(--f-display)}
+.wr span{font:500 26px var(--f-body);color:var(--muted)}
+
+
+/* method walkthrough */
+.wk-code{font:700 46px/1.1 var(--f-mono)!important;color:var(--cyan);letter-spacing:-.01em}
+.wk-say{font-size:27px;line-height:1.35}
+.wk-say small{display:block;font-size:22px;color:var(--muted);margin-top:4px}
+.wk-say small b{color:var(--amber)}
+.cards.short{height:300px}
+.mlist{display:flex;flex-direction:column;gap:4px}
+.mitem{appearance:none;text-align:left;background:none;border:2px solid transparent;border-radius:9px;padding:5px 12px;font:600 18px var(--f-mono);color:var(--dim);cursor:pointer}
+.mitem .fn{color:inherit}
+.mitem.done{color:var(--muted)}
+.mitem.now{background:var(--cyan-soft);border-color:var(--cyan);color:var(--fg)}
+.mitem.now .fn{color:var(--cyan)}
+.mitem:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.replay{margin-top:12px}
+
+@media (prefers-reduced-motion: reduce){
+  .slide.active,.caret,.tapdot,.scr.flash,.nh.slidein,.cutflash.go,.scard.flashc,.nt.ping{animation:none!important}
+  [data-at],.node,.scr,.scard,.xlist div,.mscr,.appmap path,.tree div{transition:none!important}
+}
+</style>
+
+<div class="viewport" id="vp"><div class="holder" id="holder"><div id="stage">
+
+<!-- TITLE -->
+<section class="slide" data-id="title" data-steps="1" data-name="One app, many screens"
+  data-notes="Last time: the inbox with FlatList and the notch fix. Today the inbox opens a conversation, then a profile, then gets tabs. Everyone codes along; every stage ends with a green checkpoint on their own phone.">
+  <div class="title-wrap">
+    <div>
+      <div class="kicker"><b>React Native</b> · Lecture 2</div>
+      <h1>One app,<br><em>many screens</em></h1>
+      <p class="lead" style="margin-top:26px;font-size:32px">Tap a chat. Open it. Go back.</p>
+      <div class="chips"><span class="chip">Pressable</span><span class="chip">Stack</span><span class="chip">Params</span><span class="chip">Tabs</span></div>
+    </div>
+    <div class="pw" style="--s:1.22"><div class="phone" id="titlePhone"></div></div>
+  </div>
+  <div class="hint">→ next · N notes</div>
+</section>
+
+<!-- ROADMAP -->
+<section class="slide" data-id="road" data-steps="1" data-name="Today's route"
+  data-notes="Stops 1–4 (amber) use only what students already know: we do it the hard way. Stop 5 introduces the four types of navigation, then the stack-of-cards idea that makes the rest click. Stops 5–11 (cyan) are React Navigation. Stop 11 is a stretch goal: if time runs out, everyone still leaves with a working stack. Click a node to jump to it.">
+  <div class="kicker"><b>Today</b> · 11 stops · code along</div>
+  <h2>Today's route</h2>
+  <div class="legend-row"><span class="tag a">1–4 · the hard way</span><span class="tag c">5–11 · the right way</span></div>
+  <div class="road" id="road"><svg id="roadSvg" width="1168" height="480" viewBox="0 0 1168 480"><path class="track-line" id="roadPath"/><path class="draw" id="roadDraw"/></svg></div>
+</section>
+
+<!-- STOP 1 -->
+<section class="slide" data-id="prob" data-steps="3" data-name="Stop 1 · Tap a chat. Nothing happens."
+  data-notes="Step 1: tap Priya's chat; nothing happens. Ask the class what should happen. Step 2: real apps are a map of screens you move between. Step 3: the plan. We do it the hard way first, on purpose, so the library makes sense when it arrives.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="probPhone"></div></div>
+    <div class="col">
+      <div class="head"><div class="kicker"><b>Stop 1</b> · The problem</div><h2>Tap a chat.<br><span class="coral">Nothing happens.</span></h2></div>
+      <div class="appmap" id="appmap" data-at="2">
+        <svg viewBox="0 0 800 330" width="800" height="330">
+          <path d="M190,165 C250,165 240,54 300,54"/>
+          <path d="M490,54 L590,54"/>
+          <path d="M190,175 C250,175 240,276 300,276"/>
+        </svg>
+        <div class="mscr here" style="left:0;top:111px"><b>Inbox</b><i></i><i></i></div>
+        <div class="mscr" style="left:300px;top:0"><b>Chat</b><i></i><i></i></div>
+        <div class="mscr" style="left:590px;top:0"><b>Profile</b><i></i><i></i></div>
+        <div class="mscr" style="left:300px;top:222px"><b>Settings</b><i></i><i></i></div>
+      </div>
+      <div class="ways" data-at="3"><span class="way a">1 · The hard way</span><span class="way c">2 · The right way</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- STOP 2 -->
+<section class="slide" data-id="press" data-steps="1" data-name="Stop 2 · Pressable"
+  data-notes="Wrap the row in Pressable. console.log shows up in the Metro terminal, not on the phone. Mention extra props verbally: onLongPress (press and hold), style={({ pressed }) => ...} to dim while pressed, hitSlop to grow the touch area.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="pressPhone"></div></div>
+    <div class="col">
+      <div class="head"><div class="kicker"><b>Stop 2</b> · Pressable</div><h2>Make a row <span class="cyan">tappable</span></h2></div>
+      <div><div class="ctitle">App.js · renderItem</div>
+<pre class="code" data-hl>renderItem={({ item }) =&gt; (
+  &lt;Pressable
+    onPress={() =&gt; console.log(item.name)}
+  &gt;
+    &lt;ChatRow chat={item} /&gt;
+  &lt;/Pressable&gt;
+)}</pre></div>
+      <div class="term"><div class="tb"><i></i><i></i><i></i><span>Metro terminal</span></div><div class="tbody" id="pressLog" style="height:128px;overflow:hidden"></div></div>
+    </div>
+  </div>
+  <div class="cp">Tap a row: its name prints</div>
+</section>
+
+<!-- STOP 3 -->
+<section class="slide" data-id="fold" data-steps="2" data-name="Stop 3 · One file per screen"
+  data-notes="Step 1: today everything is in App.js. Step 2: move the row into components/ChatRow.js, the inbox into screens/ChatListScreen.js, and create screens/ChatScreen.js with a hardcoded name and one message bubble. App.js just returns one screen. Have them swap it to ChatScreen by hand: it works, but switching means editing code. Users can't do that.">
+  <div class="kicker"><b>Stop 3</b> · Organise</div>
+  <h2>One file per screen</h2>
+  <div class="fold">
+    <div class="tree" id="ftree">
+      <div>ChatApp/</div>
+      <div>├─ <span class="hl">App.js</span></div>
+      <div>├─ chats.json</div>
+      <div class="new">├─ components/</div>
+      <div class="new">│  └─ <span class="nw">ChatRow.js</span></div>
+      <div class="new">├─ screens/</div>
+      <div class="new">│  ├─ <span class="nw">ChatListScreen.js</span></div>
+      <div class="new">│  └─ <span class="nw">ChatScreen.js</span><span class="badge">NEW</span></div>
+      <div class="mut">└─ node_modules/</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:26px" data-at="2">
+      <div><div class="ctitle">App.js</div>
+<pre class="code" data-hl>import ChatListScreen
+  from './screens/ChatListScreen';
+
+export default function App() {
+  return &lt;ChatListScreen /&gt;;
+}</pre></div>
+      <p class="callout a">To switch screens, you edit code.<br><span class="muted">Users can't do that.</span></p>
+    </div>
+  </div>
+  <div class="cp" data-at="2">Swap the return: the other screen shows</div>
+</section>
+
+<!-- STOP 4a -->
+<section class="slide" data-id="us" data-steps="1" data-name="Stop 4 · The hard way: useState"
+  data-notes="Let them build it and enjoy that it works. ChatListScreen receives onOpen and calls it from the row's onPress. ChatScreen receives onBack and shows a Back button.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="usPhone"></div></div>
+    <div class="col">
+      <div class="head"><div class="kicker"><b>Stop 4</b> · The hard way</div><h2>Switch with <span class="amber">useState</span></h2></div>
+<pre class="code" data-hl>const [chat, setChat] = useState(null);
+
+if (chat) {
+  return (
+    &lt;ChatScreen
+      chat={chat}
+      onBack={() =&gt; setChat(null)}
+    /&gt;
+  );
+}
+
+return &lt;ChatListScreen onOpen={setChat} /&gt;;</pre>
+    </div>
+  </div>
+  <div class="cp">Tap opens a chat, Back returns</div>
+</section>
+
+<!-- STOP 4b -->
+<section class="slide" data-id="usbad" data-steps="1" data-name="Stop 4 · What's missing"
+  data-notes="Press the Android back button on a student's phone: the app closes. Then ask: with 5 screens, how many if-statements? Where does Back go from each one? One state variable remembers one screen, not a history. This pain is why navigation libraries exist.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="usbPhone"></div></div>
+    <div class="col">
+      <div class="head"><div class="kicker"><b>Stop 4</b> · The hard way</div><h2>It works. But it<br><span class="coral">feels broken.</span></h2></div>
+      <div class="xlist bad" id="usList" style="margin-top:10px">
+        <div><i>✕</i><span>No slide animation</span></div>
+        <div><i>✕</i><span>No swipe to go back</span></div>
+        <div><i>✕</i><span>No header</span></div>
+        <div><i>✕</i><span>Android back closes the app</span></div>
+        <div><i>✕</i><span>No history</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STOP 5 · TYPES -->
+<section class="slide" data-id="types" data-steps="1" data-name="Stop 5 · Types of navigation"
+  data-notes="Before we write any navigation code, show the four patterns students already use every day. Ask them to name an app for each. Stack: going deeper and coming back (chat to profile). Bottom tabs: the main sections, always visible. Drawer: a menu that slides in from the side. Top tabs: swipe sideways between related lists. React Navigation has a navigator for each one, and they all work the same way: a Navigator with Screens inside.">
+  <div class="kicker"><b>Stop 5</b> · Types of navigation</div>
+  <h2>Four ways to move between screens</h2>
+  <div class="types">
+    <div class="ty"><div class="pw" style="--s:.66"><div class="phone" id="tyStack"></div></div><h3>Stack</h3><p>Go deeper, then back</p></div>
+    <div class="ty"><div class="pw" style="--s:.66"><div class="phone" id="tyTabs"></div></div><h3>Bottom tabs</h3><p>Jump between sections</p></div>
+    <div class="ty"><div class="pw" style="--s:.66"><div class="phone" id="tyDrawer"></div></div><h3>Drawer</h3><p>A menu from the side</p></div>
+    <div class="ty"><div class="pw" style="--s:.66"><div class="phone" id="tyTop"></div></div><h3>Top tabs</h3><p>Swipe between lists</p></div>
+  </div>
+</section>
+
+<!-- STOP 5 · DRAWER -->
+<section class="slide" data-id="drawer" data-steps="1" data-name="Stop 5 · Drawer navigator"
+  data-notes="A drawer hides a menu off the left edge. It opens with the hamburger button or a swipe from the edge. Good when an app has many sections that people don't need all the time, like Gmail's folders. Installing it also needs react-native-gesture-handler and react-native-reanimated (npx expo install @react-navigation/drawer react-native-gesture-handler react-native-reanimated). We won't build it today; the code shape is the same as the stack.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="drPhone"></div></div>
+    <div class="col">
+      <div class="head"><div class="kicker"><b>Stop 5</b> · Types of navigation</div><h2><span class="cyan">Drawer</span>: a menu that slides in</h2></div>
+      <div class="xlist good show">
+        <div><i>✓</i><span>Opens with ☰ or a swipe</span></div>
+        <div><i>✓</i><span>Good for many sections</span></div>
+        <div><i>✓</i><span>Hidden until you need it</span></div>
+      </div>
+      <div><div class="ctitle">@react-navigation/drawer</div>
+<pre class="code" data-hl>const Drawer = createDrawerNavigator();
+
+&lt;Drawer.Navigator&gt;
+  &lt;Drawer.Screen name="Chats" component={ChatsScreen} /&gt;
+  &lt;Drawer.Screen name="Starred" component={StarredScreen} /&gt;
+&lt;/Drawer.Navigator&gt;</pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- STOP 5 · TOP TABS -->
+<section class="slide" data-id="top" data-steps="1" data-name="Stop 5 · Top tabs navigator"
+  data-notes="Top tabs sit under the header, and you switch by tapping a tab or swiping sideways. Good for two to four lists that belong together, like the Posts / Reels / Tagged tabs on a profile page. Install: npx expo install @react-navigation/material-top-tabs react-native-pager-view. Again, same shape: a Navigator with Screens inside.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="topPhone"></div></div>
+    <div class="col">
+      <div class="head"><div class="kicker"><b>Stop 5</b> · Types of navigation</div><h2><span class="cyan">Top tabs</span>: swipe between lists</h2></div>
+      <div class="xlist good show">
+        <div><i>✓</i><span>Tabs sit under the header</span></div>
+        <div><i>✓</i><span>Swipe left or right to switch</span></div>
+        <div><i>✓</i><span>Good for 2–4 related lists</span></div>
+      </div>
+      <div><div class="ctitle">@react-navigation/material-top-tabs</div>
+<pre class="code" data-hl>const TopTab = createMaterialTopTabNavigator();
+
+&lt;TopTab.Navigator&gt;
+  &lt;TopTab.Screen name="Chats" component={ChatsList} /&gt;
+  &lt;TopTab.Screen name="Groups" component={GroupsList} /&gt;
+&lt;/TopTab.Navigator&gt;</pre></div>
+    </div>
+  </div>
+</section>
+
+<!-- STOP 5 · WHICH -->
+<section class="slide" data-id="which" data-steps="1" data-name="Stop 5 · Which one, when?"
+  data-notes="One rule per navigator. Real apps combine them: for example tabs at the top level, with a stack inside each tab, which is exactly what we build by the end of today. A modal (a screen sliding up from the bottom) is not a separate navigator: it's a stack screen with options={ { presentation: 'modal' } }. Today: stack first, then bottom tabs. Drawer and top tabs work the same way, so students can try them at home.">
+  <div class="kicker"><b>Stop 5</b> · Types of navigation</div>
+  <h2>Which one, when?</h2>
+  <div class="which">
+    <div class="wr"><svg width="52" height="52" viewBox="0 0 52 52"><rect x="16" y="5" width="26" height="34" rx="4"/><rect x="9" y="12" width="26" height="34" rx="4" fill="var(--panel)"/></svg><b>Stack</b><span>Go deeper: list → detail</span></div>
+    <div class="wr"><svg width="52" height="52" viewBox="0 0 52 52"><rect x="12" y="4" width="28" height="44" rx="5"/><path d="M12 37h28"/><circle cx="19" cy="42.5" r="1.6" fill="var(--cyan)"/><circle cx="26" cy="42.5" r="1.6" fill="var(--cyan)"/><circle cx="33" cy="42.5" r="1.6" fill="var(--cyan)"/></svg><b>Bottom tabs</b><span>3–5 main sections, always visible</span></div>
+    <div class="wr"><svg width="52" height="52" viewBox="0 0 52 52"><rect x="12" y="4" width="28" height="44" rx="5"/><rect x="12" y="4" width="17" height="44" rx="5" fill="var(--cyan-soft)"/></svg><b>Drawer</b><span>Many sections, used less often</span></div>
+    <div class="wr"><svg width="52" height="52" viewBox="0 0 52 52"><rect x="12" y="4" width="28" height="44" rx="5"/><path d="M12 17h28"/><path d="M15 17h9" stroke-width="5"/></svg><b>Top tabs</b><span>Related lists you swipe between</span></div>
+  </div>
+  <p class="callout" style="margin-top:26px">Real apps mix them. Today: <span class="cyan">Stack</span> first, then <span class="cyan">Tabs</span>.</p>
+</section>
+
+<!-- STOP 5 -->
+<section class="slide" data-id="sm" data-steps="1" data-name="Stop 5 · A stack of cards"
+  data-notes="The key idea of the lecture. It auto-plays once, then click the buttons live. Opening a screen pushes a card. Back pops the top card. The card below is exactly as you left it. You only ever see the top card. The stack is the history, and the navigator keeps it for us. Ask: what happens if you press Back on the last card?">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="smPhone"></div></div>
+    <div class="col">
+      <div class="head"><div class="kicker"><b>Stop 5</b> · The idea</div><h2>Screens are a <span class="cyan">stack of cards</span></h2></div>
+      <div class="rules"><span>Open → <b>push</b></span><span>Back → <b>pop</b></span><span>You see the <b>top</b></span></div>
+      <div class="svz" id="smViz">
+        <div><div class="cards-cap"><b>top card</b> = on screen</div><div class="cards" data-role="cards"></div></div>
+        <div>
+          <div class="ops">
+            <button class="op" data-op="navigate" data-arg="Chat"><span class="fn">navigate</span>(<span class="ar">'Chat'</span>)</button>
+            <button class="op" data-op="navigate" data-arg="Profile"><span class="fn">navigate</span>(<span class="ar">'Profile'</span>)</button>
+            <button class="op" data-op="goBack"><span class="fn">goBack</span>()</button>
+            <button class="op reset" data-op="reset">Reset</button>
+          </div>
+          <div class="slog" data-role="log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STOP 6a -->
+<section class="slide" data-id="inst" data-steps="1" data-name="Stop 6 · Install"
+  data-notes="Use npx expo install, not npm install: Expo picks versions that match the project's SDK. If Metro shows a red screen afterwards, stop it and run npx expo start -c to clear the cache.">
+  <div class="kicker"><b>Stop 6</b> · Install</div>
+  <h2>Four packages, one command</h2>
+  <div class="inst">
+    <div class="term"><div class="tb"><i></i><i></i><i></i><span>~/ChatApp</span></div><div class="tbody" id="instTerm" style="min-height:250px;font-size:21px"></div></div>
+    <div class="pkgs">
+      <div class="pkg"><code>@react-navigation/native</code><p>The core</p></div>
+      <div class="pkg"><code>…/native-stack</code><p>The stack of cards</p></div>
+      <div class="pkg"><code>react-native-screens</code><p>Real native screens</p></div>
+      <div class="pkg"><code>…-safe-area-context</code><p>Keeps headers off the notch</p></div>
+    </div>
+  </div>
+  <div class="cp">App still runs after install</div>
+</section>
+
+<!-- STOP 6b -->
+<section class="slide" data-id="layers" data-steps="1" data-name="Stop 6 · Behind the scenes"
+  data-notes="Why native-stack feels native: your JS only describes the stack. react-native-screens hands each screen to the platform's own navigation system: UINavigationController on iOS, Fragments on Android. That's where the real slide animation and the swipe-back gesture come from.">
+  <div class="kicker"><b>Stop 6</b> · Behind the scenes</div>
+  <h2>Your JS describes it. <span class="cyan">The phone animates it.</span></h2>
+  <div class="layers" id="layers">
+    <div class="layer you"><small>Your code</small><b>navigate('Chat')</b></div>
+    <div class="layer"><small>Navigator</small><b>native-stack</b></div>
+    <div class="layer"><small>Bridge</small><b>react-native-screens</b></div>
+    <div class="layer nat"><div><small>iOS</small><b>UINavigationController</b></div><div><small>Android</small><b>Fragments</b></div></div>
+    <div class="pulse" id="pulse" style="top:0;opacity:0"></div>
+  </div>
+</section>
+
+<!-- STOP 7 -->
+<section class="slide" data-id="fs" data-steps="3" data-name="Stop 7 · First stack navigator"
+  data-notes="Replace App.js. Imports: NavigationContainer from @react-navigation/native, createNativeStackNavigator from @react-navigation/native-stack. Delete the useState code from Stop 4. NavigationContainer wraps the whole app once and holds the navigation state. name is how you'll refer to the screen; component is what it renders. Step 3: the header is free and already below the notch, so this screen no longer needs its own top SafeAreaView.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="fsPhone"></div></div>
+    <div class="col">
+      <div class="head"><div class="kicker"><b>Stop 7</b> · First stack</div><h2>Wrap the app.<br>Register a screen.</h2></div>
+      <div class="codestack">
+        <div class="lbl">1 · create · App.js</div>
+<pre class="code" data-hl data-at="1">const Stack = createNativeStackNavigator();</pre>
+        <div class="lbl">2 · render</div>
+<pre class="code" data-hl data-at="2">&lt;NavigationContainer&gt;
+  &lt;Stack.Navigator&gt;
+    &lt;Stack.Screen
+      name="Chats"
+      component={ChatListScreen}
+    /&gt;
+  &lt;/Stack.Navigator&gt;
+&lt;/NavigationContainer&gt;</pre>
+      </div>
+    </div>
+  </div>
+  <div class="cp" data-at="3">A "Chats" header appears, for free</div>
+</section>
+
+<!-- STOP 8a -->
+<section class="slide" data-id="nav" data-steps="2" data-name="Stop 8 · navigate()"
+  data-notes="Step 1: register the second screen. Step 2: every screen component receives a navigation prop. Call navigate with the screen's name. The phone demo starts on step 2.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="navPhone"></div></div>
+    <div class="col">
+      <div class="head"><div class="kicker"><b>Stop 8</b> · navigate()</div><h2>Open a <span class="cyan">second screen</span></h2></div>
+      <div class="codestack">
+        <div class="lbl">1 · register · App.js</div>
+<pre class="code" data-hl data-at="1">&lt;Stack.Screen name="Chat"
+  component={ChatScreen} /&gt;</pre>
+        <div class="lbl">2 · open · ChatListScreen.js</div>
+<pre class="code" data-hl data-at="2">function ChatListScreen({ navigation }) {
+  // … inside renderItem
+  onPress={() =&gt; navigation.navigate('Chat')}</pre>
+      </div>
+    </div>
+  </div>
+  <div class="cp" data-at="2">Tap a chat: it slides in</div>
+</section>
+
+<!-- STOP 8b -->
+<section class="slide" data-id="cmp" data-steps="1" data-name="Stop 8 · Side by side"
+  data-notes="Same tap on both phones. Left is our useState version from Stop 4; right is the stack. Have a student press Android back now: it goes back instead of closing the app. None of this needed extra code.">
+  <div class="cmp">
+    <div class="pair">
+      <div><div class="phlabel"><span class="tag r">useState</span></div><div class="pw"><div class="phone" id="cmpA"></div></div></div>
+      <div><div class="phlabel"><span class="tag c">Stack</span></div><div class="pw"><div class="phone" id="cmpB"></div></div></div>
+    </div>
+    <div class="col">
+      <div class="head"><div class="kicker"><b>Stop 8</b> · Compare</div><h2>Same tap.<br><span class="cyan">Free extras.</span></h2></div>
+      <div class="xlist good" id="cmpList" style="margin-top:8px">
+        <div><i>✓</i><span>Slide animation</span></div>
+        <div><i>✓</i><span>Swipe back</span></div>
+        <div><i>✓</i><span>Header + back button</span></div>
+        <div><i>✓</i><span>Android back works</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STOP 9 -->
+<section class="slide" data-id="par" data-steps="3" data-name="Stop 9 · Params"
+  data-notes="Problem first: every chat opens the same screen. Step 1: send params as the second argument to navigate. Step 2: ChatScreen reads them from route.params, then finds the chat by id. Step 3: set the header title from the params in the Stack.Screen options. Tips to say aloud: send small plain values like an id, not functions or huge objects. Every screen gets two props: navigation to move, route to read what was sent.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="parPhone"></div></div>
+    <div class="col" style="gap:18px">
+      <div class="head"><div class="kicker"><b>Stop 9</b> · Params</div><h2>Send <span class="amber">which</span> chat</h2></div>
+      <div class="codestack">
+        <div class="lbl">1 · send</div>
+<pre class="code" data-hl data-at="1">navigation.navigate('Chat', {
+  chatId: item.id, name: item.name,
+})</pre>
+        <div class="lbl">2 · receive · ChatScreen({ route })</div>
+<pre class="code" data-hl data-at="2">const { chatId } = route.params;</pre>
+        <div class="lbl">3 · title · App.js</div>
+<pre class="code" data-hl data-at="3">options={({ route }) =&gt; ({
+  title: route.params.name,
+})}</pre>
+      </div>
+      <div class="readout" id="parRead">route.params → <b>undefined</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- STOP 10 · WALKTHROUGH -->
+<section class="slide" data-id="walk" data-steps="7" data-name="Stop 10 · Each method, step by step"
+  data-notes="Press → to go through one method per step. Each step starts from a ready-made stack, waits a moment so students can see the 'before', then runs the method. Ask before each one: what will the stack look like after this? Step 2 is the surprise: navigate to the screen you are already on does not add a card. Step 7: after replace, goBack skips the replaced screen. Use ▶ Replay to run a step again, or click any method in the list to jump to it. The next slide is the free playground.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="wkPhone"></div></div>
+    <div class="col" style="gap:16px">
+      <div class="head"><div class="kicker"><b>Stop 10</b> · Method <span id="wkNum">1</span> of 7</div><h2 class="wk-code" id="wkCode">navigate('Chat')</h2></div>
+      <p class="wk-say" id="wkSay"></p>
+      <div class="svz" id="wkViz">
+        <div><div class="cards-cap"><b>top card</b> = on screen</div><div class="cards short" data-role="cards"></div></div>
+        <div>
+          <div class="mlist" id="wkList"></div>
+          <button class="op reset replay" id="wkReplay">▶ Replay</button>
+          <div class="slog" data-role="log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STOP 10 -->
+<section class="slide" data-id="mt" data-steps="1" data-name="Stop 10 · Moving around the stack"
+  data-notes="First: register a Profile screen in App.js and add a 'View profile' Button on ChatScreen that calls navigation.navigate('Profile', { chatId }). Then play with the buttons. navigate: go to a screen; if already on it, only update params. push: always add a card. goBack: pop one. popTo: pop back to an earlier screen by name. popToTop: back to the first screen. replace: swap the top card, no way back to it. In React Navigation 7, navigate no longer jumps back to an older screen; use popTo.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="mtPhone"></div></div>
+    <div class="col">
+      <div class="head"><div class="kicker"><b>Stop 10</b> · Moving around</div><h2>Try every method</h2></div>
+      <div class="svz" id="mtViz">
+        <div><div class="cards-cap"><b>top card</b> = on screen</div><div class="cards" data-role="cards"></div></div>
+        <div>
+          <div class="ops two">
+            <button class="op" data-op="navigate" data-arg="Chat"><span class="fn">navigate</span>(<span class="ar">'Chat'</span>)</button>
+            <button class="op" data-op="push" data-arg="Chat"><span class="fn">push</span>(<span class="ar">'Chat'</span>)</button>
+            <button class="op" data-op="navigate" data-arg="Profile"><span class="fn">navigate</span>(<span class="ar">'Profile'</span>)</button>
+            <button class="op" data-op="goBack"><span class="fn">goBack</span>()</button>
+            <button class="op" data-op="popTo" data-arg="Chats"><span class="fn">popTo</span>(<span class="ar">'Chats'</span>)</button>
+            <button class="op" data-op="popToTop"><span class="fn">popToTop</span>()</button>
+            <button class="op" data-op="replace" data-arg="Profile"><span class="fn">replace</span>(<span class="ar">'Profile'</span>)</button>
+            <button class="op reset" data-op="reset">Reset</button>
+          </div>
+          <div class="slog" data-role="log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cp" style="left:404px;right:auto">Chats → Chat → Profile → back twice</div>
+</section>
+
+<!-- STOP 11a -->
+<section class="slide" data-id="tabs" data-steps="1" data-name="Stop 11 · Bottom tabs"
+  data-notes="Stretch goal. Watch the demo: open a chat, switch to Settings, switch back. The chat is still open, because each tab keeps its own stack. Rule of thumb: tabs are for sections you jump between; stacks are for going deeper inside one section. Then click around live.">
+  <div class="split">
+    <div class="pw" style="--s:1.22"><div class="phone" id="tabPhone"></div></div>
+    <div class="col">
+      <div class="head"><div class="kicker"><b>Stop 11</b> · Stretch</div><h2>Tabs hold <span class="cyan">stacks</span></h2></div>
+      <p class="lead" style="font-size:26px;margin-top:-6px">Each tab remembers its own history.</p>
+      <div class="tabsgrid">
+        <div class="tree2">
+          <span class="tn mount">Tab.Navigator</span>
+          <div class="tk">
+            <span class="tn" id="tnCT">ChatsTab · Stack</span>
+            <div class="tk h"><span class="tn" id="tnL">Chats</span><span class="tn" id="tnCh">Chat</span><span class="tn" id="tnP">Profile</span></div>
+            <span class="tn" id="tnS">Settings</span>
+          </div>
+          <div class="slog" id="tabLog" style="margin-top:10px"></div>
+        </div>
+        <div class="ops">
+          <button class="op" data-t="chat"><span class="fn">tap</span> a chat</button>
+          <button class="op" data-t="profile"><span class="fn">open</span> profile</button>
+          <button class="op" data-t="back"><span class="fn">goBack</span>()</button>
+          <button class="op" data-t="settings"><span class="fn">tab</span> Settings</button>
+          <button class="op" data-t="chats"><span class="fn">tab</span> Chats</button>
+          <button class="op reset" data-t="demo">Replay demo</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STOP 11b -->
+<section class="slide" data-id="tabc" data-steps="2" data-name="Stop 11 · Tabs in code"
+  data-notes="Install bottom-tabs. Move the Stack.Navigator from Stop 7 into its own function, ChatsStack, and use it as the component of the first tab. Step 2: the bug everyone hits: two headers, one from the tab and one from the stack. Fix: headerShown: false on the tab that holds a stack. Icons: tabBarIcon with Ionicons from @expo/vector-icons, already included in Expo.">
+  <div class="kicker"><b>Stop 11</b> · Tabs in code</div>
+  <h2>Put the stack <span class="cyan">inside a tab</span></h2>
+  <div class="tc">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="term"><div class="tbody" style="padding:12px 18px"><span class="p">$</span> npx expo install @react-navigation/bottom-tabs</div></div>
+<pre class="code" data-hl>&lt;Tab.Navigator&gt;
+  &lt;Tab.Screen
+    name="ChatsTab"
+    component={ChatsStack}
+    options={{ headerShown: false }}
+  /&gt;
+  &lt;Tab.Screen name="Settings"
+    component={SettingsScreen} /&gt;
+&lt;/Tab.Navigator&gt;</pre>
+    </div>
+    <div class="minis" data-at="2">
+      <div><div class="phlabel"><span class="tag r">Without</span></div><div style="position:relative"><div class="bracket"></div><div class="pw" style="--s:.8125"><div class="phone" id="dblA"></div></div></div><p class="coral">Two headers</p></div>
+      <div><div class="phlabel"><span class="tag c">With</span></div><div class="pw" style="--s:.8125"><div class="phone" id="dblB"></div></div><p class="cyan">One header</p></div>
+    </div>
+  </div>
+  <div class="cp" data-at="2" style="right:auto;left:56px">Switch tabs: the open chat stays open</div>
+</section>
+
+<!-- RECAP -->
+<section class="slide" data-id="recap" data-steps="1" data-name="Recap"
+  data-notes="One sentence per card. Then move to the exercise.">
+  <div class="kicker"><b>Recap</b></div>
+  <h2>Four things to remember</h2>
+  <div class="recap">
+    <div class="rc"><span class="tag a" style="align-self:flex-start">Touch</span><h3>Pressable</h3><p>Makes anything tappable</p></div>
+    <div class="rc"><span class="tag c" style="align-self:flex-start">Structure</span><h3>Stack</h3><p>Push to open, pop to go back</p></div>
+    <div class="rc"><span class="tag c" style="align-self:flex-start">Data</span><h3>Params</h3><p><span class="ic">navigate('Chat', { chatId })</span></p></div>
+    <div class="rc"><span class="tag c" style="align-self:flex-start">Sections</span><h3>Tabs</h3><p>Each tab holds its own stack</p></div>
+  </div>
+</section>
+
+<!-- TRY -->
+<section class="slide" data-id="try" data-steps="1" data-name="Your turn"
+  data-notes="headerRight goes in the Chats screen's options and returns a Button or Pressable that calls navigation.navigate('NewChat'). For the bonus, on NewChat use navigation.replace('Chat', { chatId }) so Back skips the NewChat screen.">
+  <div class="kicker"><b>Your turn</b> · 10 minutes</div>
+  <h2>Add a <span class="amber">"New chat"</span> button</h2>
+  <div class="steps">
+    <div><b>1</b><span>Register a <span class="ic">NewChat</span> screen</span></div>
+    <div><b>2</b><span>Add <span class="ic">headerRight</span> to the Chats screen's options</span></div>
+    <div><b>3</b><span>Its button calls <span class="ic">navigate('NewChat')</span></span></div>
+  </div>
+  <div class="bonus"><b>Bonus:</b> use <span class="ic">replace()</span> to jump straight into the new conversation.</div>
+</section>
+
+</div></div></div>
+
+<div class="bar">
+  <button class="btn" id="prevBtn" aria-label="Previous">←</button>
+  <button class="btn" id="nextBtn" aria-label="Next">→</button>
+  <span class="count" id="count">1/24</span>
+  <span class="title" id="barTitle"></span>
+  <div class="prog" id="prog"></div>
+  <button class="btn hide-sm" id="notesBtn">Notes</button>
+  <button class="btn hide-sm" id="fsBtn">Fullscreen</button>
+</div>
+<div class="notes" id="notes" hidden><h4>Speaker notes</h4><div id="notesText"></div></div>
+
+<script>
+(function(){
+const stage=document.getElementById('stage'),holder=document.getElementById('holder'),vpEl=document.getElementById('vp');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D=reduce?0:1;
+
+/* ---------- data ---------- */
+const BASE=[
+ ["Priya Sharma","Did you push the lab code?","10:42",2,"#e0736a"],
+ ["Rohan Verma","Viva is shifted to Friday","10:30",0,"#5b8def"],
+ ["CS-2B Class Group","Aman: who has the Expo QR?","10:12",14,"#2bb3a3"],
+ ["Ananya Iyer","Sent the Figma link","09:58",0,"#b072d6"],
+ ["Kabir Singh","bro the simulator is stuck","09:41",1,"#e3a33b"],
+ ["Meera Nair","Thanks! That fixed it","Yesterday",0,"#4fa36b"],
+ ["Arjun Patel","FlatList or ScrollView?","Yesterday",3,"#d65f8f"],
+ ["Hostel Block C","Water off till 6pm","Yesterday",0,"#6a7f8c"],
+ ["Ishita Rao","Capstone standup at 4","Mon",0,"#3f9fc9"],
+ ["Dev Malhotra","Check the PR comments","Mon",0,"#c9733f"]
+];
+const REPLIES=[["Yes, pushing in 5 mins","Done. Check the PR"],["Oh nice, more time","Same room?"],["I have it, sharing now","Sent"],["Opening it now","Looks good"],["Restart Metro with -c","Try that"],["Glad it worked","Anytime"],["Depends how long the list is","FlatList for the inbox"],["Noted","Ugh"],["I'll be there","Joining"],["On it","Fixed both"]];
+const chat=i=>{const b=BASE[i%BASE.length];return{id:String(i+1),name:b[0],message:b[1],time:b[2],unread:b[3],color:b[4],i:i%BASE.length};};
+const initials=n=>n.split(/[\s-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const CHEV='<svg width="9" height="14" viewBox="0 0 9 14"><path d="M7.5 1.5L2 7l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const SICONS='<svg width="50" height="10" viewBox="0 0 54 11"><g fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="3" width="3" height="8" rx="1"/><rect x="13.5" y="1" width="3" height="10" rx="1"/></g><rect x="31" y="1" width="20" height="9.5" rx="2.5" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="33" y="3" width="14" height="5.5" rx="1.2" fill="currentColor"/></svg>';
+const CHECK='<svg width="28" height="28" viewBox="0 0 22 22"><circle cx="11" cy="11" r="10" fill="none" stroke="var(--cyan)" stroke-width="2"/><path d="M6.5 11.5l3 3 6-6.5" fill="none" stroke="var(--cyan)" stroke-width="2.2" stroke-linecap="round"/></svg><b>Checkpoint</b>';
+document.querySelectorAll('.cp').forEach(c=>c.insertAdjacentHTML('afterbegin',CHECK));
+
+function rowHTML(c){return `<div class="row"><div class="av" style="background:${c.color}">${initials(c.name)}</div><div class="rb"><div class="rn">${esc(c.name)}</div><div class="rm">${esc(c.message)}</div></div><div class="rt">${c.time}${c.unread?`<span class="ub">${c.unread}</span>`:''}</div></div>`;}
+const hdr=(title,back,right,cls='')=>`<div class="nh ${cls}"><span class="nb">${back?CHEV+'&nbsp;'+esc(back):''}</span><span class="nt">${esc(title)}</span><span class="nr">${right||''}</span></div>`;
+function sList(o={}){let r='';for(let i=0;i<(o.rows||9);i++)r+=rowHTML(chat(i));
+  const top=o.header===false?'<div class="bigt">Chats</div>':(o.double?hdr('Chats','')+hdr('Chats','','','inner'):hdr('Chats','',o.right||'',o.hcls||''));
+  return top+`<div class="body">${r}</div>`;}
+function sChat(c,o={}){const rp=REPLIES[c.i];
+  const top=o.plain?`<div class="plain-h"><span class="pb">← Back</span><b>${esc(c.name)}</b></div>`:hdr(o.title===undefined?c.name:o.title,o.back===undefined?'Chats':o.back);
+  return top+`<div class="body msgs"><span class="day">Today</span><div class="bub in">${esc(c.message)}</div><div class="bub out">${esc(rp[0])}</div><div class="bub in">Okay, ping me</div><div class="bub out">${esc(rp[1])}</div></div><div class="inbar"><i>Message</i><b></b></div>`;}
+function sProfile(c,back){return hdr('Profile',back||'Back')+`<div class="body"><div class="pf"><div class="av" style="background:${c.color}">${initials(c.name)}</div><b>${esc(c.name)}</b><span>last seen today</span></div><div class="prow">Media, links and docs</div><div class="prow">Mute notifications</div><div class="prow">Starred messages</div><div class="prow red">Block ${esc(c.name.split(' ')[0])}</div></div>`;}
+function sSettings(){return hdr('Settings','')+`<div class="body"><div class="pf"><div class="av" style="background:#13212b">A</div><b>Aadi</b><span>Learning React Native</span></div><div class="prow">Account</div><div class="prow">Privacy</div><div class="prow">Notifications</div><div class="prow">Storage and data</div><div class="prow">Help</div></div>`;}
+
+/* ---------- phone + nav ---------- */
+const TABBAR=a=>`<div class="tabbar"><button data-tab="chats" class="${a==='chats'?'act':''}"><svg width="20" height="18" viewBox="0 0 20 18"><path d="M3 2h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H8l-4 3v-3H3a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="currentColor"/></svg>Chats</button><button data-tab="settings" class="${a==='settings'?'act':''}"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 1v3M9 14v3M1 9h3M14 9h3M3.3 3.3l2.1 2.1M12.6 12.6l2.1 2.1M3.3 14.7l2.1-2.1M12.6 5.4l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Settings</button></div>`;
+function phone(el,{tabs=false}={}){
+  el.innerHTML=`<div class="screen"><div class="island"></div><div class="sbar"><span>9:41</span>${SICONS}</div>${tabs?'<div class="host" style="bottom:52px"></div><div class="host" style="bottom:52px" hidden></div>'+TABBAR('chats'):'<div class="host"></div>'}<div class="home-ind"></div></div>`;
+  return el.querySelector('.screen');}
+class Nav{
+  constructor(host){this.host=host;this.screen=host.parentNode;this.st=[];}
+  _add(html,anim){const e=document.createElement('div');e.className='scr';e.innerHTML=html;if(anim&&D)e.classList.add('off');this.host.appendChild(e);if(anim&&D){void e.offsetWidth;e.classList.remove('off');}this.st.push(e);return e;}
+  top(){return this.st[this.st.length-1];}
+  reset(html){this.host.querySelectorAll('.scr').forEach(e=>e.remove());this.st=[];return this._add(html,false);}
+  push(html){const p=this.top();const e=this._add(html,true);if(p)p.classList.add('under');return e;}
+  popMany(k=1){if(this.st.length<2||k<1)return;const t=this.st.pop();for(let j=1;j<k&&this.st.length>1;j++)this.st.pop().remove();
+    t.classList.add('off');this.top().classList.remove('under');setTimeout(()=>t.remove(),450*D);}
+  pop(){this.popMany(1);}
+  replace(html){const o=this.st.pop();this._add(html,true);setTimeout(()=>o.remove(),460*D);}
+  cut(html){const e=this.reset(html);e.classList.add('flash');return e;}
+}
+const newNav=id=>new Nav(phone(document.getElementById(id)).querySelector('.host'));
+function dot(screen,x,y,cls='tapdot'){const d=document.createElement('div');d.className=cls;d.style.left=x+'px';d.style.top=y+'px';screen.appendChild(d);if(cls==='tapdot')setTimeout(()=>d.remove(),600);return d;}
+function tapRow(nav,i){const r=nav.top().querySelectorAll('.row')[i];if(!r)return null;r.classList.add('tap');setTimeout(()=>r.classList.remove('tap'),320);dot(nav.screen,112,r.offsetTop+24);return r;}
+function tapEl(nav,el){const r=el.getBoundingClientRect(),s=nav.screen.getBoundingClientRect(),k=s.width/224;dot(nav.screen,(r.left-s.left+r.width/2)/k,(r.top-s.top+r.height/2)/k);}
+function swipeBack(nav,done){const t=nav.top();if(!t)return;
+  if(!D){nav.pop();done&&done();return;}
+  const d=dot(nav.screen,8,260,'swipedot');t.style.transition='none';const start=performance.now();
+  (function f(now){const p=Math.min(1,(now-start)/650);d.style.left=(8+p*120)+'px';t.style.transform=`translateX(${p*55}%)`;
+    if(p<1)requestAnimationFrame(f);else{t.style.transition='';t.style.transform='';d.remove();nav.pop();done&&done();}})(start);}
+
+/* highlighter */
+function hl(src){const re=/(\/\/.*$)|('[^']*'|"[^"]*")|(<\/?[A-Z][\w.]*|(?<!=)\/?>)|\b(import|from|export|default|function|return|const|if)\b|\b([a-zA-Z]+)(?==[{'"])|\b(\d+)\b/gm;
+  let out='',last=0,m;while((m=re.exec(src))){out+=esc(src.slice(last,m.index));const t=esc(m[0]);
+    out+=m[1]?`<span class="t-c">${t}</span>`:m[2]?`<span class="t-s">${t}</span>`:m[3]?`<span class="t-tag">${t}</span>`:m[4]?`<span class="t-k">${t}</span>`:m[5]?`<span class="t-a">${t}</span>`:`<span class="t-n">${t}</span>`;last=m.index+m[0].length;}
+  return out+esc(src.slice(last));}
+document.querySelectorAll('pre[data-hl]').forEach(p=>{p.innerHTML=hl(p.textContent);});
+
+/* stage scale */
+function fit(){const r=vpEl.getBoundingClientRect();const K=Math.min((r.width-32)/1280,(r.height-16)/720);holder.style.width=1280*K+'px';holder.style.height=720*K+'px';stage.style.transform=`scale(${K})`;}
+addEventListener('resize',fit);fit();
+function rel(el){const a=el.getBoundingClientRect(),s=stage.getBoundingClientRect(),k=s.width/1280;return{x:(a.left-s.left)/k,y:(a.top-s.top)/k,w:a.width/k,h:a.height/k};}
+
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms*D));const clearT=()=>{timers.forEach(clearTimeout);timers=[];};
+const H={};
+function stagger(list,on){list.classList.remove('show');[...list.children].forEach((d,i)=>d.style.transitionDelay=(i*220*D)+'ms');if(on)later(()=>list.classList.add('show'),150);}
+
+/* title */
+const tNav=newNav('titlePhone');
+H.title={step(){const loop=()=>{tNav.reset(sList());
+  later(()=>tapRow(tNav,0),700);later(()=>tNav.push(sChat(chat(0))),950);
+  later(()=>tNav.push(sProfile(chat(0),'Priya')),2600);
+  later(()=>tNav.pop(),4200);later(()=>swipeBack(tNav),5400);
+  later(()=>tapRow(tNav,2),6800);later(()=>tNav.push(sChat(chat(2))),7050);later(()=>tNav.pop(),8800);
+  later(loop,9800);};loop();}};
+
+/* roadmap */
+const STOPS=[["The problem",2],["Pressable",3],["One file each",4],["useState",5],["Nav types",7],["Install",12],["First stack",14],["navigate()",15],["Params",17],["Move around",18],["Bottom tabs",20]];
+const road=document.getElementById('road'),rp=document.getElementById('roadPath'),rd=document.getElementById('roadDraw');
+const PTS=[];for(let i=0;i<6;i++)PTS.push([92+i*197,60]);for(let j=0;j<5;j++)PTS.push([1077-j*246,290]);
+let dpath=`M${PTS[0][0]},${PTS[0][1]}`;for(let i=1;i<6;i++)dpath+=` L${PTS[i][0]},${PTS[i][1]}`;
+dpath+=` C${PTS[5][0]+150},${PTS[5][1]} ${PTS[6][0]+150},${PTS[6][1]} ${PTS[6][0]},${PTS[6][1]}`;for(let i=7;i<11;i++)dpath+=` L${PTS[i][0]},${PTS[i][1]}`;
+rp.setAttribute('d',dpath);rd.setAttribute('d',dpath);
+const nodes=STOPS.map((s,i)=>{const n=document.createElement('button');n.className='node'+(i<4?' hard':'')+(i===10?' stretch':'');n.setAttribute('aria-label',`Go to stop ${i+1}: ${s[0]}`);
+  n.innerHTML=`${i+1}<span class="lbl">${s[0]}</span>`;n.style.left=PTS[i][0]+'px';n.style.top=PTS[i][1]+'px';n.addEventListener('click',()=>go(s[1],1));road.appendChild(n);return n;});
+H.road={step(){const L=rp.getTotalLength();nodes.forEach(n=>n.classList.remove('pop'));
+  rd.style.transition='none';rd.style.strokeDasharray=L;rd.style.strokeDashoffset=L;rd.getBoundingClientRect();
+  rd.style.transition=D?'stroke-dashoffset 2.4s cubic-bezier(.4,.1,.2,1)':'none';rd.style.strokeDashoffset=0;
+  nodes.forEach((n,i)=>later(()=>n.classList.add('pop'),200+i*200));}};
+
+/* stop 1 */
+const pbNav=newNav('probPhone');const qb=document.createElement('div');qb.className='qbubble';qb.textContent='?';qb.style.left='170px';qb.style.top='76px';pbNav.screen.appendChild(qb);
+const amap=document.getElementById('appmap');
+H.prob={step(n){pbNav.reset(sList({header:false}));
+  const loop=()=>{qb.classList.remove('show');later(()=>tapRow(pbNav,0),500);later(()=>qb.classList.add('show'),900);later(loop,3200);};loop();
+  const ms=[...amap.querySelectorAll('.mscr')],ps=[...amap.querySelectorAll('path')];
+  ms.forEach(m=>m.classList.remove('show'));ps.forEach(p=>p.classList.remove('show'));
+  if(n>=2){ms.forEach((m,i)=>later(()=>m.classList.add('show'),150+i*220));ps.forEach((p,i)=>later(()=>p.classList.add('show'),400+i*260));}}};
+
+/* stop 2 */
+const prNav=newNav('pressPhone');const pLog=document.getElementById('pressLog');
+H.press={step(){prNav.reset(sList({header:false}));pLog.innerHTML='';const seq=[0,3,1,6,2,4];let k=0;
+  const loop=()=>{const i=seq[k++%seq.length];tapRow(prNav,i);later(()=>{const l=document.createElement('div');l.className='logline';l.innerHTML=`<span class="lg">LOG</span> ${esc(chat(i).name)}`;pLog.appendChild(l);while(pLog.children.length>3)pLog.firstChild.remove();},180);later(loop,1400);};later(loop,600);}};
+
+/* stop 3 */
+const ftree=document.getElementById('ftree');H.fold={step(n){ftree.classList.toggle('after',n>=2);}};
+
+/* stop 4 */
+function cutRig(id){const nav=newNav(id);const cf=document.createElement('div');cf.className='cutflash';const cl=document.createElement('div');cl.className='cutlbl';cl.textContent='CUT';nav.screen.append(cf,cl);
+  const fx=()=>{cf.classList.remove('go');cl.classList.remove('go');void cf.offsetWidth;cf.classList.add('go');cl.classList.add('go');setTimeout(()=>cl.classList.remove('go'),700);};
+  const loop=()=>{nav.reset(sList({header:false}));
+    later(()=>tapRow(nav,0),600);later(()=>{nav.cut(sChat(chat(0),{plain:true}));fx();},850);
+    later(()=>{const b=nav.top().querySelector('.pb');if(b)tapEl(nav,b);},2400);
+    later(()=>{nav.cut(sList({header:false}));fx();},2650);later(loop,3800);};
+  return {nav,fx,loop};}
+const usR=cutRig('usPhone'),usbR=cutRig('usbPhone');const usList=document.getElementById('usList');
+H.us={step(){usR.loop();}};
+H.usbad={step(){usbR.loop();stagger(usList,true);}};
+
+/* stack viz */
+class StackViz{
+  constructor(root,phoneId){this.root=root;this.cards=root.querySelector('[data-role=cards]');this.logEl=root.querySelector('[data-role=log]');
+    this.nav=newNav(phoneId);this.items=[];this.n=0;
+    root.querySelectorAll('.op').forEach(b=>b.addEventListener('click',()=>this.run(b.dataset.op,b.dataset.arg)));}
+  log(h){this.logEl.innerHTML=h;this.logEl.classList.remove('logline');void this.logEl.offsetWidth;this.logEl.classList.add('logline');}
+  title(it){return it.name==='Chats'?'Chats':it.name==='Chat'?it.chat.name.split(' ')[0]:'Profile';}
+  screenFor(it,prev){const back=prev?this.title(prev):'';if(it.name==='Chats')return sList();if(it.name==='Chat')return sChat(it.chat,{back});return sProfile(it.chat,back);}
+  cardHTML(it){return `<b>${it.name}</b>${it.chat?`<span>id: '${it.chat.id}'</span>`:''}`;}
+  layout(){this.items.forEach((it,i)=>{it.el.style.bottom=(10+i*63)+'px';it.el.classList.toggle('top',i===this.items.length-1);});}
+  addCard(it,anim){const d=document.createElement('div');d.className='scard';d.innerHTML=this.cardHTML(it);it.el=d;this.cards.appendChild(d);this.items.push(it);
+    if(anim&&D){d.classList.add('in');void d.offsetWidth;d.classList.remove('in');}this.layout();}
+  removeCard(it){it.el.classList.remove('top');it.el.classList.add('out');setTimeout(()=>it.el.remove(),400*D);}
+  top(){return this.items[this.items.length-1];}
+  nextChat(){const c=chat([0,1,3,6,4][this.n%5]);this.n++;return c;}
+  reset(){this.cards.innerHTML='';this.items=[];this.n=0;this.nav.reset(sList());this.addCard({name:'Chats'},false);this.log('One card: <b>Chats</b>.');}
+  flashTop(){const t=this.top().el;t.classList.remove('flashc');void t.offsetWidth;t.classList.add('flashc');}
+  push(name,via){if(this.items.length>=6){this.log('<span class="coral">Stack is full</span> for this demo. Pop first.');return;}
+    const prev=this.top();const it={name,chat:name==='Chat'?this.nextChat():name==='Profile'?(prev.chat||chat(0)):null};
+    this.addCard(it,true);this.nav.push(this.screenFor(it,prev));this.log(`<b class="cyan">${via}</b> added a card.`);}
+  pop(k,msg){const rm=this.items.splice(this.items.length-k,k);rm.forEach(it=>this.removeCard(it));this.layout();this.nav.popMany(k);this.log(msg);}
+  run(op,arg){
+    if(op==='reset')return this.reset();
+    const t=this.top(),len=this.items.length;
+    if(op==='navigate'){
+      if(t.name===arg){if(arg==='Chat'){t.chat=this.nextChat();t.el.innerHTML=this.cardHTML(t);this.nav.top().innerHTML=this.screenFor(t,this.items[len-2]);const nt=this.nav.top().querySelector('.nt');nt&&nt.classList.add('ping');}
+        this.flashTop();this.log(`Already on <b>${arg}</b>: <b class="cyan">navigate</b> only updates params.`);return;}
+      return this.push(arg,'navigate');}
+    if(op==='push')return this.push(arg,'push');
+    if(op==='goBack'){if(len<2){this.flashTop();this.log('Nothing below. Android back would <b class="coral">leave the app</b>.');return;}
+      return this.pop(1,`<b class="cyan">goBack</b> removed the top card.`);}
+    if(op==='popTo'){let idx=-1;for(let i=len-1;i>=0;i--)if(this.items[i].name===arg){idx=i;break;}
+      if(idx===len-1){this.flashTop();this.log(`Already on <b>${arg}</b>.`);return;}
+      const k=len-1-idx;return this.pop(k,`<b class="cyan">popTo</b> removed ${k} card${k>1?'s':''} at once.`);}
+    if(op==='popToTop'){if(len<2){this.flashTop();this.log('Already at the first card.');return;}
+      return this.pop(len-1,`<b class="cyan">popToTop</b> cleared back to the first card.`);}
+    if(op==='replace'){if(len<2){this.flashTop();this.log('Push a screen first.');return;}
+      const prev=this.items[len-2];const old=this.items.pop();this.removeCard(old);
+      const it={name:arg,chat:old.chat||chat(0)};this.addCard(it,true);this.nav.replace(this.screenFor(it,prev));
+      this.log(`<b class="cyan">replace</b> swapped the top card. No way back to ${old.name}.`);}
+  }
+}
+const smViz=new StackViz(document.getElementById('smViz'),'smPhone');
+const mtViz=new StackViz(document.getElementById('mtViz'),'mtPhone');
+H.sm={step(){smViz.reset();later(()=>smViz.run('navigate','Chat'),1000);later(()=>smViz.run('navigate','Profile'),2700);later(()=>smViz.run('goBack'),4400);later(()=>smViz.log('Your turn: click the buttons.'),6000);}};
+H.mt={step(){mtViz.reset();}};
+
+/* stop 6 */
+const CMD='npx expo install \\\n    @react-navigation/native \\\n    @react-navigation/native-stack \\\n    react-native-screens \\\n    react-native-safe-area-context';
+const instTerm=document.getElementById('instTerm'),pkgs=[...document.querySelectorAll('.pkg')];
+const PKG_AT=['@react-navigation/native \\','@react-navigation/native-stack','react-native-screens','react-native-safe-area-context'].map(s=>CMD.indexOf(s)+s.replace(' \\','').length);
+H.inst={step(){pkgs.forEach(p=>p.classList.remove('lit'));instTerm.innerHTML='<span class="p">$ </span><span id="ity"></span><span class="caret"></span>';const ty=document.getElementById('ity');
+  if(!D){ty.textContent=CMD;pkgs.forEach(p=>p.classList.add('lit'));return;}
+  let i=0;const tick=()=>{ty.textContent=CMD.slice(0,i);PKG_AT.forEach((a,j)=>{if(i>=a)pkgs[j].classList.add('lit');});if(i++<CMD.length)later(tick,30);
+    else later(()=>{instTerm.innerHTML=`<span class="p">$ </span>${esc(CMD)}\n<span class="ok">✔ Installed 4 packages</span> <span class="caret"></span>`;},400);};tick();}};
+const pulse=document.getElementById('pulse'),layersEl=document.getElementById('layers');
+H.layers={tick(t){if(!D){pulse.style.opacity=0;return;}const h=layersEl.offsetHeight-16;const p=(t%2800)/2800;pulse.style.top=(p*h)+'px';pulse.style.opacity=p<.08?p/.08:p>.92?(1-p)/.08:1;}};
+
+/* stop 7 */
+const fsNav=newNav('fsPhone');
+H.fs={step(n){fsNav.reset(n<3?sList({header:false}):sList({hcls:'slidein'}));}};
+
+/* stop 8 */
+const nvNav=newNav('navPhone');
+H.nav={step(n){nvNav.reset(sList());if(n<2)return;
+  const loop=()=>{nvNav.reset(sList());later(()=>tapRow(nvNav,0),600);later(()=>nvNav.push(sChat(chat(0))),850);later(()=>swipeBack(nvNav),2600);
+    later(()=>tapRow(nvNav,3),3800);later(()=>nvNav.push(sChat(chat(3))),4050);later(()=>nvNav.pop(),5800);later(loop,6800);};loop();}};
+const caNav=newNav('cmpA'),cbNav=newNav('cmpB');const cmpList=document.getElementById('cmpList');
+H.cmp={step(){stagger(cmpList,true);
+  const loop=()=>{caNav.reset(sList({header:false}));cbNav.reset(sList());
+    later(()=>{tapRow(caNav,0);tapRow(cbNav,0);},700);
+    later(()=>{caNav.cut(sChat(chat(0),{plain:true}));cbNav.push(sChat(chat(0)));},950);
+    later(()=>{const b=caNav.top().querySelector('.pb');b&&tapEl(caNav,b);},2700);
+    later(()=>{caNav.cut(sList({header:false}));swipeBack(cbNav);},2900);
+    later(loop,4600);};loop();}};
+
+/* stop 9 */
+const paEl=document.getElementById('parPhone');const paNav=newNav('parPhone');const parRead=document.getElementById('parRead');
+H.par={step(n){const seq=[0,4,6,2];let k=0;
+  const loop=()=>{const i=seq[k++%seq.length],c=chat(i);paNav.reset(sList());parRead.innerHTML='route.params → <b>undefined</b>';
+    later(()=>{const r=tapRow(paNav,i);if(!r||!D)return;
+      const a=rel(r),pr=rel(paEl);const e=document.createElement('div');e.className='env';e.textContent=`{ chatId: '${c.id}' }`;stage.appendChild(e);
+      e.style.left=(a.x+20)+'px';e.style.top=(a.y+6)+'px';
+      const tx=pr.x+pr.w/2-(a.x+20)-80,ty=pr.y+50-(a.y+6);
+      const an=e.animate([{transform:'translate(0,0) scale(.9)',opacity:0},{transform:'translate(0,-16px) scale(1.05)',opacity:1,offset:.2},{transform:`translate(${tx}px,${ty}px) scale(.85)`,opacity:1}],{duration:900,easing:'cubic-bezier(.4,.1,.2,1)'});
+      an.onfinish=()=>e.remove();timers.push(setTimeout(()=>e.remove(),1300));},500);
+    later(()=>{paNav.push(sChat(c,{title:n>=3?c.name:'Chat'}));
+      parRead.innerHTML=n>=2?`route.params → { chatId: <b>'${c.id}'</b> }<br><span class="cyan">found: ${esc(c.name)}</span>`:`route.params → { chatId: <b>'${c.id}'</b> }<br><span style="color:var(--dim)">sent, not read yet</span>`;
+      if(n>=3){const nt=paNav.top().querySelector('.nt');nt&&nt.classList.add('ping');}},1450);
+    later(()=>paNav.pop(),3400);later(loop,4300);};loop();}};
+
+/* stop 11 */
+const tScreen=phone(document.getElementById('tabPhone'),{tabs:true});
+const hosts=tScreen.querySelectorAll('.host');const tC=new Nav(hosts[0]),tS=new Nav(hosts[1]);
+const tabBtns=tScreen.querySelectorAll('.tabbar button');const tabLog=document.getElementById('tabLog');
+const TS={tab:'chats',stack:['Chats'],c:chat(0),sVisited:false};
+function tLog(h){tabLog.innerHTML=h;tabLog.classList.remove('logline');void tabLog.offsetWidth;tabLog.classList.add('logline');}
+function tTree(){const on=(id,m,a)=>{const e=document.getElementById(id);e.classList.toggle('mount',m);e.classList.toggle('act',a);};
+  const chats=TS.tab==='chats',st=TS.stack,top=st[st.length-1];
+  on('tnCT',true,false);on('tnS',TS.sVisited,TS.tab==='settings');
+  on('tnL',true,chats&&top==='Chats');on('tnCh',st.includes('Chat'),chats&&top==='Chat');on('tnP',st.includes('Profile'),chats&&top==='Profile');}
+function tSwitch(t){TS.tab=t;if(t==='settings')TS.sVisited=true;hosts[0].hidden=t!=='chats';hosts[1].hidden=t!=='settings';tabBtns.forEach(b=>b.classList.toggle('act',b.dataset.tab===t));tTree();}
+function tAct(a){const st=TS.stack;
+  if(a==='settings'){tSwitch('settings');tLog('On <b>Settings</b>. Chats stack waits in the background.');}
+  else if(a==='chats'){tSwitch('chats');tLog(st.length>1?`Back on Chats: <b class="cyan">${st[st.length-1]}</b> is still open.`:'On the <b>Chats</b> tab.');}
+  else if(a==='chat'){if(TS.tab!=='chats')tSwitch('chats');if(st.length!==1){tLog('Go back to the inbox first.');return;}
+    tapRow(tC,0);setTimeout(()=>{tC.push(sChat(TS.c));st.push('Chat');tTree();},220*D);tLog('Pushed <b>Chat</b> inside the Chats tab.');}
+  else if(a==='profile'){if(TS.tab!=='chats'||st[st.length-1]!=='Chat'){tLog('Open a chat first.');return;}tC.push(sProfile(TS.c,'Priya'));st.push('Profile');tTree();tLog('Pushed <b>Profile</b>: three deep, one tab.');}
+  else if(a==='back'){if(TS.tab!=='chats'||st.length<2){tLog('Nothing to go back to.');return;}tC.pop();st.pop();tTree();tLog(`Back on <b>${st[st.length-1]}</b>.`);}}
+function tReset(){TS.stack=['Chats'];TS.sVisited=false;tC.reset(sList({rows:8}));tS.reset(sSettings());tSwitch('chats');tLog('Two tabs. Chats holds a stack.');}
+document.querySelectorAll('#stage [data-t]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.t==='demo'){clearT();tDemo();}else tAct(b.dataset.t);}));
+tabBtns.forEach(b=>b.addEventListener('click',()=>tAct(b.dataset.tab)));
+function tDemo(){tReset();later(()=>tAct('chat'),900);later(()=>tAct('settings'),2800);later(()=>tAct('chats'),4700);later(()=>tAct('back'),6800);later(()=>tLog('Your turn: tap around.'),8200);}
+H.tabs={step(){tDemo();}};
+function tabPhone(id,double){const s=phone(document.getElementById(id),{tabs:true});new Nav(s.querySelectorAll('.host')[0]).reset(sList({double}));}
+tabPhone('dblA',true);tabPhone('dblB',false);
+H.tabc={};
+
+/* nav types */
+const HAM='<svg width="18" height="14" viewBox="0 0 18 14"><path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function stackRig(id){const n=newNav(id);const loop=()=>{n.reset(sList());later(()=>tapRow(n,0),500);later(()=>n.push(sChat(chat(0))),750);later(()=>n.push(sProfile(chat(0),'Priya')),2000);later(()=>n.pop(),3300);later(()=>n.pop(),4300);later(loop,5300);};return{start:loop};}
+function tabsRig(id){const sc=phone(document.getElementById(id),{tabs:true});const hs=sc.querySelectorAll('.host');const a=new Nav(hs[0]),b=new Nav(hs[1]);const btns=sc.querySelectorAll('.tabbar button');
+  let t=0;const sw=x=>{t=x;hs[0].hidden=x!==0;hs[1].hidden=x!==1;btns.forEach((q,j)=>q.classList.toggle('act',j===x));};
+  const loop=()=>{later(()=>tapEl(a,btns[1-t]),700);later(()=>sw(1-t),900);later(loop,2300);};
+  return{start(){a.reset(sList({rows:8}));b.reset(sSettings());sw(0);loop();}};}
+function drawerRig(id){const nav=newNav(id);const scr=nav.screen;
+  const dim=document.createElement('div');dim.className='dim';const dr=document.createElement('div');dr.className='drawer';
+  const ITEMS=['Chats','Starred','Archived','Settings'];
+  dr.innerHTML='<div class="dh">Aadi<small>aadi@college.edu</small></div>'+ITEMS.map(t=>`<div class="ditem">${t}</div>`).join('');
+  scr.append(dim,dr);
+  const ROWS={Chats:[0,1,2,3,4,5,6,7,8],Starred:[3,6],Archived:[7,9],Settings:[]};
+  const page=t=>`<div class="nh"><span class="nb ham">${HAM}</span><span class="nt">${t}</span><span class="nr"></span></div><div class="body">${ROWS[t].map(i=>rowHTML(chat(i))).join('')}${t==='Settings'?'<div class="prow">Account</div><div class="prow">Privacy</div><div class="prow">Notifications</div><div class="prow">Help</div>':''}</div>`;
+  const open=o=>{dr.classList.toggle('open',o);dim.classList.toggle('open',o);};
+  const select=t=>dr.querySelectorAll('.ditem').forEach(d=>d.classList.toggle('act',d.textContent===t));
+  const seq=['Starred','Settings','Chats'];let k=0;
+  const loop=()=>{const t=seq[k++%seq.length];
+    later(()=>{const h=nav.top().querySelector('.ham');h&&tapEl(nav,h);},600);
+    later(()=>open(true),800);
+    later(()=>{const it=[...dr.querySelectorAll('.ditem')].find(d=>d.textContent===t);it&&tapEl(nav,it);select(t);},1900);
+    later(()=>{open(false);nav.reset(page(t));},2200);
+    later(loop,3600);};
+  return{start(){open(false);select('Chats');nav.reset(page('Chats'));k=0;loop();}};}
+function topRig(id){const scr=phone(document.getElementById(id));const host=scr.querySelector('.host');
+  const T=['Chats','Groups','Calls'];
+  const calls=[['↙ Missed call · 10:05',1],['↗ Outgoing · 09:12',4],['↙ Incoming · Yesterday',0],['↙ Missed call · Mon',5]];
+  const pages=[[0,1,3,4,5,6,8,9].map(i=>rowHTML(chat(i))).join(''),
+    [2,7].map(i=>rowHTML(chat(i))).join('')+rowHTML({...chat(8),name:'Capstone Team 7',message:'Ishita: standup at 4'}),
+    calls.map(([m,i])=>rowHTML({...chat(i),message:m,time:'',unread:0})).join('')];
+  host.innerHTML=`<div class="tt"><div class="tt-h">Messages</div><div class="tt-tabs">${T.map(t=>`<span>${t}</span>`).join('')}<i class="tt-ind"></i></div><div class="tt-pager"><div class="tt-track">${pages.map(p=>`<div class="tt-page">${p}</div>`).join('')}</div></div></div>`;
+  const tabs=[...host.querySelectorAll('.tt-tabs span')],ind=host.querySelector('.tt-ind'),track=host.querySelector('.tt-track');
+  let i=0;const show=x=>{i=x;tabs.forEach((t,j)=>t.classList.toggle('act',j===x));ind.style.transform=`translateX(${x*100}%)`;track.style.transform=`translateX(${-x*33.3333}%)`;};
+  const swipe=()=>{if(!D)return;const d=dot(scr,170,300,'swipedot');d.animate([{transform:'translateX(0)'},{transform:'translateX(-120px)'}],{duration:500,easing:'ease-in-out'}).onfinish=()=>d.remove();};
+  const loop=()=>{const nx=(i+1)%3;
+    if(nx>0)later(swipe,500);else later(()=>tapEl({screen:scr},tabs[0]),700);
+    later(()=>show(nx),nx>0?750:900);later(loop,2400);};
+  return{start(){show(0);loop();}};}
+const tyS=stackRig('tyStack'),tyT=tabsRig('tyTabs'),tyD=drawerRig('tyDrawer'),tyP=topRig('tyTop');
+const drR=drawerRig('drPhone'),topR=topRig('topPhone');
+H.types={step(){tyS.start();tyT.start();tyD.start();tyP.start();}};
+H.drawer={step(){drR.start();}};
+H.top={step(){topR.start();}};
+
+/* method walkthrough */
+StackViz.prototype.build=function(names){
+  this.cards.innerHTML='';this.items=[];this.n=0;
+  this.nav.host.querySelectorAll('.scr').forEach(e=>e.remove());this.nav.st=[];
+  let prev=null;
+  names.forEach(name=>{
+    const it={name,chat:name==='Chat'?this.nextChat():name==='Profile'?((prev&&prev.chat)||chat(0)):null};
+    this.addCard(it,false);
+    this.nav._add(this.screenFor(it,prev),false);
+    const st=this.nav.st;if(st.length>1)st[st.length-2].classList.add('under');
+    prev=it;});
+};
+const METHODS=[
+ {label:"navigate('Chat')",code:"navigate('Chat')",start:['Chats'],op:['navigate','Chat'],say:'Opens a screen: adds a card on top.',when:'Tapping a chat in the list.'},
+ {label:"navigate('Chat') again",code:"navigate('Chat')",start:['Chats','Chat'],op:['navigate','Chat'],say:'Already on Chat? <b class="coral">No new card.</b> Only the params change.',when:'Updating the screen you are on.'},
+ {label:"push('Chat')",code:"push('Chat')",start:['Chats','Chat'],op:['push','Chat'],say:'Always adds a new card, even for the same screen.',when:'Opening another chat from inside a chat.'},
+ {label:"goBack()",code:"goBack()",start:['Chats','Chat','Profile'],op:['goBack'],say:'Removes the top card.',when:'A custom Back or Cancel button.'},
+ {label:"popTo('Chats')",code:"popTo('Chats')",start:['Chats','Chat','Chat','Profile'],op:['popTo','Chats'],say:'Removes cards until it reaches that screen.',when:'A "Done" button after a few steps.'},
+ {label:"popToTop()",code:"popToTop()",start:['Chats','Chat','Profile'],op:['popToTop'],say:'Goes straight back to the first card.',when:'Tapping the current tab again.'},
+ {label:"replace('Profile')",code:"replace('Profile')",start:['Chats','Chat'],op:['replace','Profile'],then:true,say:'Swaps the top card. Back skips the old one.',when:'Login → Home: no going back to login.'}
+];
+const wkViz=new StackViz(document.getElementById('wkViz'),'wkPhone');
+const wkList=document.getElementById('wkList');
+wkList.innerHTML=METHODS.map((m,i)=>{const k=m.label.indexOf('(');return `<button class="mitem" data-i="${i}"><span class="fn">${m.label.slice(0,k)}</span>${esc(m.label.slice(k))}</button>`;}).join('');
+wkList.querySelectorAll('.mitem').forEach(b=>b.addEventListener('click',()=>go(cur,+b.dataset.i+1)));
+document.getElementById('wkReplay').addEventListener('click',()=>runStep());
+H.walk={step(n){const m=METHODS[n-1];
+  document.getElementById('wkNum').textContent=n;
+  const k=m.code.indexOf('(');
+  document.getElementById('wkCode').innerHTML=`${m.code.slice(0,k)}<span style="color:var(--fg)">${esc(m.code.slice(k))}</span>`;
+  document.getElementById('wkSay').innerHTML=`${m.say}<small><b>Use it for:</b> ${esc(m.when)}</small>`;
+  wkList.querySelectorAll('.mitem').forEach((b,i)=>{b.classList.toggle('now',i===n-1);b.classList.toggle('done',i<n-1);});
+  wkViz.build(m.start);
+  wkViz.log(`Before: <b>${m.start.join(' → ')}</b>`);
+  later(()=>wkViz.run(...m.op),1300);
+  if(m.then)later(()=>{wkViz.run('goBack');wkViz.log('Then <b class="cyan">goBack</b>: straight to <b>Chats</b>. Chat is gone.');},3400);
+}};
+
+/* ---------- engine ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+const prog=document.getElementById('prog');slides.forEach(()=>prog.appendChild(document.createElement('i')));
+let cur=0,step=1,t0=performance.now();
+const stepsOf=i=>+slides[i].dataset.steps||1;const hookOf=i=>H[slides[i].dataset.id]||{};
+function builds(){slides[cur].querySelectorAll('[data-at]').forEach(e=>{e.classList.toggle('on',+e.dataset.at<=step);e.classList.toggle('now',+e.dataset.at===step&&stepsOf(cur)>1);});}
+function chrome(){document.getElementById('count').textContent=`${cur+1}/${slides.length}`;document.getElementById('barTitle').textContent=slides[cur].dataset.name;
+  [...prog.children].forEach((d,i)=>d.className=i<cur?'done':i===cur?'now':'');document.getElementById('notesText').textContent=slides[cur].dataset.notes||'';
+  try{history.replaceState(null,'','#s'+(cur+1));}catch(e){}}
+function runStep(){clearT();stage.querySelectorAll('.env').forEach(e=>e.remove());builds();hookOf(cur).step?.(step);}
+function go(i,st){slides[cur].classList.remove('active');cur=Math.max(0,Math.min(slides.length-1,i));step=st||1;slides[cur].classList.add('active');t0=performance.now();chrome();runStep();}
+function next(){if(step<stepsOf(cur)){step++;runStep();}else if(cur<slides.length-1)go(cur+1,1);}
+function prev(){if(step>1){step--;runStep();}else if(cur>0)go(cur-1,stepsOf(cur-1));}
+document.getElementById('nextBtn').onclick=next;document.getElementById('prevBtn').onclick=prev;
+const notes=document.getElementById('notes');document.getElementById('notesBtn').onclick=()=>{notes.hidden=!notes.hidden;};
+document.getElementById('fsBtn').onclick=()=>{try{const r=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();r&&r.catch&&r.catch(()=>{});}catch(e){}};
+addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter')&&e.target.closest('#stage'))return;
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='n'||e.key==='N')notes.hidden=!notes.hidden;else if(e.key==='Home')go(0,1);else if(e.key==='End')go(slides.length-1,1);});
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)(d<0?next:prev)();tx=null;});
+function loop(now){hookOf(cur).tick?.(now-t0,now);requestAnimationFrame(loop);}
+const m=/^#s(\d+)$/.exec(location.hash);
+slides[0].classList.add('active');go(m?(+m[1]-1):0,1);requestAnimationFrame(loop);
+})();
+</script>
+
+</body></html>
