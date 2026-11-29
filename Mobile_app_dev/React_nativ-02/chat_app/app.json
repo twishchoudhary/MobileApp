@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "chat_app",
+    "name": "ChatPulse",
     "slug": "chat_app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
@@ -19,6 +19,41 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow ChatPulse to access your photo library to share images in chats and update your profile avatar.",
+          "cameraPermission": "Allow ChatPulse to use the camera to take and share photos in chats."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow ChatPulse to share your current location in chats."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow ChatPulse to unlock your chats with Face ID."
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Allow ChatPulse to read your contacts so you can start new chats."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#1f7aec",
+          "defaultChannel": "messages"
+        }
+      ],
+      "expo-font"
+    ]
   }
 }
